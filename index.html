@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="topbar.css">
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
@@ -22,25 +23,28 @@
   <div class="topbar">
     <header>
       <div class="row1">
-        <button id="logoBtn" title="Menu: sync, rename, delete" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><img id="appIcon" alt="" src="icon-192.png" width="30" height="30"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button id="logoBtn" title="Menu" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><img id="appIcon" alt="" src="icon-192.png" width="30" height="30"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="menu hidden" id="logoMenu" role="menu">
-          <button role="menuitem" id="syncBtn">Sync with Google</button>
+          <button role="menuitem" id="syncBtn">Sync</button>
           <button role="menuitem" id="audioBtn" aria-controls="audioPanel">Book audio</button>
-          <button role="menuitem" id="renameBtn">Rename or delete</button>
-          <button role="menuitem" id="forgetBtn">Remove everything from this device</button>
-          <button role="menuitem" id="installBtn" class="hidden">Install as app</button>
-          <a role="menuitem" href="privacy.html">Privacy</a>
-          <a role="menuitem" href="terms.html">Terms</a>
+          <button role="menuitem" id="renameBtn">Edit title</button>
+          <button role="menuitem" id="delBtn">Delete title</button>
+          <button role="menuitem" id="forgetBtn">Clear device</button>
+          <button role="menuitem" id="installBtn" class="hidden">Install app</button>
+          <hr>
+          <a role="menuitem" href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+          <a role="menuitem" href="terms.html" target="_blank" rel="noopener">Terms</a>
         </div>
         <select id="bookSel" aria-label="Book or document"></select>
       </div>
-      <div class="row2">
-        <button class="ibtn" id="addBtn" title="Add something to read" aria-label="Add something to read" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div class="row2" style="--n:7">
+        <button class="ibtn" id="syncNow" title="Sync with Google" aria-label="Sync with Google"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
         <button class="ibtn" id="findBtn" title="Find in this book (Ctrl F)" aria-label="Find in this book" aria-expanded="false" aria-controls="findBar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></button>
         <button class="ibtn" id="editBtn" title="Edit text" aria-label="Edit text"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
         <button class="ibtn" id="showBmBtn" title="Bookmarks" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
         <button class="ibtn" id="addBmBtn" title="Bookmark this sentence" aria-label="Bookmark this sentence"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg></button>
         <button class="ibtn" id="addNoteBtn" title="Add note" aria-label="Add note"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v9l-6 6H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 20v-5a1 1 0 0 1 1-1h5"/><path d="M8 9h8M8 13h3"/></svg></button>
+        <button class="ibtn" id="addBtn" title="Add something to read" aria-label="Add something to read" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <div class="menu hidden" id="addMenu" role="menu">
           <button role="menuitem" id="addFileBtn">From this device</button>
           <button role="menuitem" id="addDriveBtn">From Google Drive</button>
@@ -119,7 +123,7 @@
       <button class="primary" id="saveBtn">Save</button>
       <button class="ghost" id="cancelBtn">Cancel</button>
       <span class="grow"></span>
-      <button class="ghost danger" id="deleteBtn">Delete from library</button>
+      <button class="ghost danger" id="deleteBtn">Delete</button>
     </div>
   </div>
 </div>

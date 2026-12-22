@@ -46,10 +46,6 @@ body > .wrap { position: relative; }
 .hidden { display: none !important; }
 
 .topbar { position: sticky; top: 0; z-index: 12; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding-bottom: 2px; }
-header { padding: 6px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 6px; max-width: 820px; margin: 0 auto; }
-.row1 { display: flex; align-items: center; gap: 6px; flex: 1 1 200px; min-width: 0; }
-#appIcon { width: 28px; height: 28px; flex: none; border-radius: 8px; }
-.row2 { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; flex: none; }
 .ibtn { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
 .ibtn:hover { border-color: var(--accent); }
 .ibtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -59,17 +55,12 @@ header { padding: 6px 0; display: flex; flex-wrap: wrap; align-items: center; ju
 #editBtn.on { border-color: #d9a520; }
 #showBmBtn svg { fill: #e05555; stroke: #c23b3b; }
 #showBmBtn.on { border-color: #c23b3b; }
-.menu { position: absolute; right: 0; top: 36px; z-index: 20; min-width: 190px; padding: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.16); display: flex; flex-direction: column; }
-.menu button { text-align: left; background: none; border: 0; border-radius: 999px; padding: 7px 12px; font: 13px Inter, sans-serif; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
-.menu button:hover, .menu button:focus-visible { background: var(--sec); outline: none; }
-.menu kbd { font: 11px Inter, sans-serif; color: var(--muted); }
 
 header h1 { font-family: Literata, Georgia, serif; font-weight: 600; font-size: 14px; margin: 0 4px 0 0; }
 select, input[type=text], input[type=search] {
   border: 1px solid var(--line); background: var(--paper); color: var(--ink);
   border-radius: 8px; padding: 5px 8px; font: 13px Inter, sans-serif; max-width: 100%;
 }
-#bookSel { flex: 1 1 auto; min-width: 0; max-width: none; height: 28px; border-radius: 999px; padding: 0 12px; font-size: 12px; }
 .ghost {
   border: 1px solid var(--line); background: var(--paper); color: var(--ink);
   padding: 5px 11px; border-radius: 999px; font: 500 12px Inter, sans-serif; cursor: pointer; white-space: nowrap;
@@ -121,7 +112,7 @@ main h2 { font-family: Literata, Georgia, serif; font-weight: 600; font-size: 14
 body.editing #reader p { cursor: text; border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
 body.editing #reader p:hover { background: var(--sec); }
 body.editing .s { cursor: text; }
-body.editing #addBmBtn, body.editing #showBmBtn, body.editing #bmPanel, body.editing .bar { display: none; }
+body.editing #addBmBtn, body.editing #showBmBtn, body.editing #syncNow, body.editing #addBtn, body.editing #bmPanel, body.editing .bar { display: none; }
 .pedit { margin: 0 0 1em; padding: 10px; border: 1px solid var(--accent); border-radius: 10px; background: var(--bg); }
 .pedit textarea {
   width: 100%; min-height: 90px; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
@@ -171,16 +162,11 @@ body.editing #addBmBtn, body.editing #showBmBtn, body.editing #bmPanel, body.edi
   body { padding-bottom: 96px; }
   .wrap { padding: 0 10px; }
   main { padding: 16px 16px 22px; border-radius: 12px; }
-  .menu { right: 50%; transform: translateX(50%); }
   .postit { width: 180px; }
 }
 @media (pointer: coarse) {
-  #bookSel { height: 36px; font-size: 16px; }
   .ibtn { width: 36px; height: 36px; }
   .ibtn svg { width: 17px; height: 17px; }
-  .row2 { gap: 10px; }
-  .menu { top: 44px; }
-  .menu button { font-size: 15px; padding: 10px 14px; }
   .btn { width: 36px; height: 36px; }
   .btn svg { width: 15px; height: 15px; }
   .play { width: 44px; height: 44px; }
@@ -193,8 +179,6 @@ body.editing #addBmBtn, body.editing #showBmBtn, body.editing #bmPanel, body.edi
 
 /* ---------- added for the standalone app ---------- */
 [hidden] { display: none !important; }
-.menu a { padding: 7px 12px; font: 13px Inter, sans-serif; color: var(--ink); text-decoration: none; border-radius: 999px; }
-.menu a:hover, .menu a:focus-visible { background: var(--sec); outline: none; }
 .ibtn.on { border-color: var(--accent); }
 .ask .ghost, .ask .primary { margin: 6px 6px 0 0; }
 #audioPanel { display: none; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0 auto 6px; max-width: 820px; font-size: 13px; max-height: 60vh; overflow: auto; }
@@ -214,22 +198,8 @@ body.editing #addBmBtn, body.editing #showBmBtn, body.editing #bmPanel, body.edi
 ::highlight(find-all) { background-color: var(--hit); color: inherit; }
 ::highlight(find-now) { background-color: #e8892b; color: #1b1206; }
 @media (pointer: coarse) {
-  .menu a { font-size: 15px; padding: 10px 14px; }
-  .row2 { gap: 8px; }
   #audioPanel, .panel { font-size: 15px; }
   #audioPanel .ghost, #audioPanel .primary, .ask .ghost, .ask .primary, .welcome .ghost, .welcome .primary { min-height: 40px; font-size: 14px; }
   #narrator { font-size: 16px; }
 }
-@media (max-width: 400px) and (pointer: coarse) { .row2 { gap: 5px; } }
-.row1 { position: relative; }
-#logoBtn { display: flex; align-items: center; gap: 2px; flex: none; padding: 2px 4px 2px 2px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
-#logoBtn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-#logoBtn:hover, #logoBtn[aria-expanded=true] { border-color: var(--accent); color: var(--ink); }
-#logoBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#logoMenu { left: 0; right: auto; top: calc(100% + 6px); transform: none; }
-@media (pointer: coarse) { #logoBtn { min-height: 44px; } #appIcon { width: 32px; height: 32px; } }
-#logoBtn { position: relative; }
-#logoBtn.due::after, #audioBtn.due::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #e0a800; flex: none; align-self: center; }
-#logoBtn.due::after { position: absolute; top: -2px; left: -2px; box-shadow: 0 0 0 2px var(--bg); }
-.menu button:disabled { opacity: .45; cursor: default; }
 .phead { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 8px; font-size: 14px; }

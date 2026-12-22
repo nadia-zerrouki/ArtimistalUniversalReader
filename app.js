@@ -50,7 +50,7 @@
   }
   function setEnabled() {
     const has = !!(cur() && sentences.length), any = order().length > 0;
-    ["findBtn", "editBtn", "addBmBtn", "showBmBtn", "audioBtn", "playBtn", "sentBack", "sentFwd", "paraBack", "paraFwd"].forEach((k) => { $(k).disabled = !has; });
+    ["findBtn", "editBtn", "addBmBtn", "showBmBtn", "audioBtn", "renameBtn", "delBtn", "playBtn", "sentBack", "sentFwd", "paraBack", "paraFwd"].forEach((k) => { $(k).disabled = !has; });
     $("renameBtn").disabled = !cur(); $("welcome").classList.toggle("hidden", any); $("bookView").classList.toggle("hidden", !any);
   }
   function inline(raw, state) {
@@ -362,12 +362,13 @@
     if (!navigator.onLine) { showNotice("You are offline. Connect to the internet to choose a file from Drive."); return; }
     if (!G.signedIn()) { ss("then", "pick"); G.signIn(false); return; } flush().then(() => G.choosePage());
   }
-  let modalMode = "", sureDelete = false;
+  let modalMode = "";
   function openModal(m) {
-    modalMode = m; sureDelete = false; const add = m === "new"; $("modalTitle").textContent = add ? "Paste text" : "Rename or delete"; $("titleInput").value = add ? "" : cur().title; $("textInput").value = "";
-    $("pasteArea").classList.toggle("hidden", !add); $("renameHint").classList.toggle("hidden", add); $("deleteBtn").classList.toggle("hidden", add); $("deleteBtn").textContent = "Delete from library"; $("modalBg").classList.add("on"); $(add ? "textInput" : "titleInput").focus();
+    modalMode = m; const add = m === "new", del = m === "delete"; $("modalTitle").textContent = add ? "Paste text" : del ? "Delete “" + cur().title + "”?" : "Edit title"; $("titleInput").value = add ? "" : cur().title; $("textInput").value = "";
+    $("pasteArea").classList.toggle("hidden", !add); $("renameHint").classList.toggle("hidden", !del); $("deleteBtn").classList.toggle("hidden", !del); $("saveBtn").classList.toggle("hidden", del); $("titleInput").classList.toggle("hidden", del); $("modalBg").classList.add("on"); $(add ? "textInput" : del ? "cancelBtn" : "titleInput").focus(); if (!add && !del) $("titleInput").select();
   }
   const closeModal = () => { $("modalBg").classList.remove("on"); modalMode = ""; };
+  $("titleInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && modalMode !== "new") { e.preventDefault(); $("saveBtn").click(); } });
   $("saveBtn").addEventListener("click", async () => {
     const t = $("titleInput").value.trim();
     if (modalMode === "new") { const l = clean($("textInput").value); if (!l.length) { $("textInput").focus(); return; } closeModal(); await openBook(await addBook(t || "Pasted text", l, "Pasted"), true); }
@@ -375,7 +376,6 @@
   });
   $("cancelBtn").addEventListener("click", closeModal); $("modalBg").addEventListener("click", (e) => { if (e.target === $("modalBg")) closeModal(); });
   $("deleteBtn").addEventListener("click", async () => {
-    if (!sureDelete) { sureDelete = true; $("deleteBtn").textContent = "Press again to delete"; return; }
     const id = notes.current; if (making && making.id === id) stopMaking(); closeModal(); put(notes.books[id], "gone", 1); await S.del("text:" + id); await A.forget(id).catch(() => {}); save(); await openBook(order()[0] || "", false); setStatus("Deleted.");
   });
 
@@ -412,7 +412,7 @@
     if (!t || S.hash(t.paras.join("\n")) === s.h) { await take(); return b.title; }
     ask("“" + b.title + "” has changed in Google Docs, and you have also edited it here. Which version do you want to read?", "The Google Doc", "Keep my edits", () => take().then(() => { if (id === notes.current) reopen(); }), () => { seen(); save(); }); return "";
   }
-  function explain(e) { return e && e.status === 401 ? "Your Google sign-in has run out. Press the logo, then “Sync with Google”, to sign in again." : !navigator.onLine ? "You are offline. Everything on this device still works." : "Google could not be reached. Everything on this device still works." + detail(e); }
+  function explain(e) { return e && e.status === 401 ? "Your Google sign-in has run out. Press the sync button to sign in again." : !navigator.onLine ? "You are offline. Everything on this device still works." : "Google could not be reached. Everything on this device still works." + detail(e); }
   async function sync(quiet) {
     if (!G.ready()) { if (!quiet) showNotice("The Google connection has not been set up yet. Your library is kept on this device."); return; }
     if (busy) { later("push", 4000, () => sync(quiet)); return; } if (!navigator.onLine) { if (!quiet) showNotice(explain()); return; }
@@ -444,7 +444,7 @@
   function renderAudio() {
     const id = notes.current; $("audioTag").textContent = ""; ["audioBtn", "logoBtn"].forEach((k) => $(k).classList.remove("due")); if (!cur() || !sentences.length) return;
     const st = A.state(id, planNow()), all = plan.parts.length, due = st.todo.length > 0 && st.old.length > 0, gone = A.missing(id);
-    if (due) $("audioTag").textContent = "Audio out of date"; ["audioBtn", "logoBtn"].forEach((k) => $(k).classList.toggle("due", due)); $("logoBtn").title = due ? "Menu. This book’s audio is out of date" : "Menu: sync, book audio, rename, delete";
+    if (due) $("audioTag").textContent = "Audio out of date"; ["audioBtn", "logoBtn"].forEach((k) => $(k).classList.toggle("due", due)); $("logoBtn").title = due ? "Menu. This book’s audio is out of date" : "Menu";
     if (!$("audioPanel").classList.contains("on")) return;
     $("audioSum").textContent = !st.todo.length ? "This book has its audio, and it is up to date." : due ? count(st.todo.length, "part") + " of " + all + (st.todo.length === 1 ? " needs" : " need") + " updating." : st.made ? st.made + " of " + all + " parts are made. The device voice reads the rest." : "This book has no audio yet, so the device voice reads it. It will be saved in " + count(all, "part") + " of about half an hour, and play as one.";
     $("audioMake").hidden = phone; $("audioPhone").hidden = !phone || !st.todo.length; $("audioAll").hidden = !!making || !st.todo.length; $("audioAll").textContent = due ? "Update audio" : st.made ? "Carry on making audio" : "Make audio"; $("audioStop").hidden = !making;
@@ -595,12 +595,12 @@
   // ---------- buttons ----------
   const on = (id, f, ev) => $(id).addEventListener(ev || "click", f);
   const menus = [["addBtn", "addMenu"], ["logoBtn", "logoMenu"]], shut = (not) => menus.forEach(([b, m]) => { if (m !== not) { $(m).classList.add("hidden"); $(b).setAttribute("aria-expanded", "false"); } });
-  menus.forEach(([b, m]) => { on(b, (e) => { e.stopPropagation(); shut(m); const h = $(m).classList.toggle("hidden"); $(b).setAttribute("aria-expanded", String(!h)); }); on(m, () => { if (!sure) shut(); }); }); document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) shut(); });
+  menus.forEach(([b, m]) => { on(b, (e) => { e.stopPropagation(); shut(m); const h = $(m).classList.toggle("hidden"); $(b).setAttribute("aria-expanded", String(!h)); }); on(m, (e) => { if (e.target !== $("forgetBtn") || !sure) shut(); }); }); document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) shut(); });
   on("bookSel", function () { touched = true; openBook(this.value); }, "change"); on("addFileBtn", () => $("fileInput").click()); on("welcomeAdd", () => $("fileInput").click()); on("addDriveBtn", addFromDrive); on("welcomeDrive", addFromDrive); on("welcomeSign", () => sync(false));
-  on("fileInput", (e) => { const l = Array.from(e.target.files); e.target.value = ""; importFiles(l); }, "change"); on("newBtn", () => openModal("new")); on("renameBtn", () => openModal("rename")); on("syncBtn", () => { showNotice(""); sync(false); }); on("addNoteBtn", addBoardNote);
+  on("fileInput", (e) => { const l = Array.from(e.target.files); e.target.value = ""; importFiles(l); }, "change"); on("newBtn", () => openModal("new")); on("renameBtn", () => openModal("rename")); on("delBtn", () => openModal("delete")); ["syncBtn", "syncNow"].forEach((k) => on(k, () => { showNotice(""); sync(false); })); on("addNoteBtn", addBoardNote);
   let sure = false;
   on("forgetBtn", async () => {
-    const b = $("forgetBtn"); if (!sure) { sure = true; b.textContent = G.signedIn() ? "Press again to remove" : "Not backed up in Google? Press again to remove"; setTimeout(() => { sure = false; b.textContent = "Remove everything from this device"; }, 5000); return; }
+    const b = $("forgetBtn"); if (!sure) { sure = true; b.textContent = G.signedIn() ? "Press again to clear" : "Not in Google. Clear anyway?"; setTimeout(() => { sure = false; b.textContent = "Clear device"; }, 5000); return; }
     if (playing) pause(); A.halt(); Object.values(timers).forEach(clearTimeout); if (G.signedIn() && navigator.onLine) await sync(true); await S.clear(); try { Object.keys(localStorage).filter((k) => k.startsWith("aur:")).forEach((k) => localStorage.removeItem(k)); } catch (e) {} G.forget(); location.reload();
   });
   on("findBtn", () => (findOpen ? closeFind() : openFind())); on("findClose", closeFind); on("findNext", () => stepFind(1)); on("findPrev", () => stepFind(-1)); on("findPlay", () => { if (hits.length && !editing) jump(hitSentence(), true); }); on("findInput", () => later("find", 150, search), "input");

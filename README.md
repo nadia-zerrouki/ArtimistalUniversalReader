@@ -8,6 +8,7 @@ There is no AI service, server or build step. No book text or audio is stored in
 
 - `index.html`, `style.css`: the page and its look
 - `app.js`: library, reading, listening, find, bookmarks, notes, editing, syncing
+- `topbar.css`: the top bar and menu; the same file as in BOWsReader, so change both together
 - `store.js`: storage on the device, sentence splitting, merging changes between devices
 - `import.js`, `vendor/`: turning files into text (mammoth 1.9.0, JSZip 3.10.1, PDF.js 3.11.174)
 - `google.js`: Google sign-in, file chooser, reading and saving Drive files
