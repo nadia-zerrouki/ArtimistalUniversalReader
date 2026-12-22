@@ -36,7 +36,7 @@ There is no AI service, server or build step. No book text or audio is stored in
 2. Raise the number in `sw.js`, and add any new file to its list.
 3. If a shared file changed, copy it to BOWsReader and release that one too.
 4. Push to `main`. It is live in a few minutes.
-5. Update the guide in Drive.
+5. Update the documents in Drive (technical spec, guide if a screen changed, enhancement log), the code zip there, and Claude's safety copy.
 
 ## To do later
 
