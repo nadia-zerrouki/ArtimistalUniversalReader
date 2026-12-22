@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artimistal Universal Reader</title>
+<meta name="description" content="Listen to any book or document from start to finish.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141719" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div id="board"></div>
+<div class="wrap">
+  <div class="topbar">
+    <header>
+      <div class="row1">
+        <img id="appIcon" alt="" src="icon-192.png" width="30" height="30">
+        <select id="bookSel" aria-label="Book or document"></select>
+      </div>
+      <div class="row2">
+        <button class="ibtn" id="addBtn" title="Add something to read" aria-label="Add something to read" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="ibtn" id="findBtn" title="Find in this book (Ctrl F)" aria-label="Find in this book" aria-expanded="false" aria-controls="findBar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></button>
+        <button class="ibtn" id="editBtn" title="Edit text" aria-label="Edit text"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        <button class="ibtn" id="showBmBtn" title="Bookmarks" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+        <button class="ibtn" id="addBmBtn" title="Bookmark this sentence" aria-label="Bookmark this sentence"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg></button>
+        <button class="ibtn" id="audioBtn" title="Book audio" aria-label="Book audio" aria-expanded="false" aria-controls="audioPanel"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></button>
+        <button class="ibtn" id="moreBtn" title="More: sync, notes, rename or delete" aria-label="More options" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+        <div class="menu hidden" id="addMenu" role="menu">
+          <button role="menuitem" id="addFileBtn">From this device</button>
+          <button role="menuitem" id="addDriveBtn">From Google Drive</button>
+          <button role="menuitem" id="newBtn">Paste text</button>
+        </div>
+        <div class="menu hidden" id="moreMenu" role="menu">
+          <button role="menuitem" id="syncBtn">Sync with Google</button>
+          <button role="menuitem" id="addNoteBtn">Add note</button>
+          <button role="menuitem" id="renameBtn">Rename or delete</button>
+          <button role="menuitem" id="installBtn" class="hidden">Install as app</button>
+          <button role="menuitem" id="forgetBtn">Remove everything from this device</button>
+          <a role="menuitem" href="privacy.html">Privacy</a>
+        </div>
+      </div>
+      <input type="file" id="fileInput" class="hidden" multiple accept=".txt,.text,.md,.markdown,.html,.htm,.xhtml,.docx,.epub,.pdf">
+    </header>
+
+    <div class="notice" id="notice" role="status"></div>
+    <div class="notice ask" id="ask"></div>
+
+    <div class="panel hidden" id="findBar" role="search">
+      <input type="search" id="findInput" placeholder="Find in this book" aria-label="Find in this book" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <span id="findCount" aria-live="polite"></span>
+      <button class="ibtn" id="findPrev" title="Previous match (Shift + Enter)" aria-label="Previous match"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="ibtn" id="findNext" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="ghost" id="findPlay">Play from here</button>
+      <button class="ghost" id="findClose" title="Close (Esc)">Close</button>
+    </div>
+
+    <div class="panel editbar hidden" id="editBar">
+      <span>Editing. Click a paragraph to change, delete or add text after it.</span>
+      <span class="grow"></span>
+      <button class="ghost" id="addEndBtn">Add text at the end</button>
+      <button class="ghost" id="undoBtn" disabled>Undo</button>
+      <button class="ghost" id="copyBtn">Copy all text</button>
+      <button class="primary" id="doneEditBtn">Done</button>
+    </div>
+
+    <div id="bmPanel"></div>
+    <div id="audioPanel">
+      <p id="audioSum"></p>
+      <label class="line">Voice <select id="narrator" aria-label="Voice for this library"></select> <button class="ghost" id="sampleBtn">Hear it</button></label>
+      <div id="audioMake">
+        <button class="primary" id="audioAll">Make audio</button>
+        <button class="ghost danger" id="audioStop" hidden>Stop</button>
+        <p class="hint" id="audioFirst">The first time, the voice itself is downloaded to this computer: about 330 MB, once only.</p>
+      </div>
+      <p class="hint" id="audioPhone">Audio is made on your laptop. Open the app there and press Make audio.</p>
+      <div id="audioProg" hidden><p id="audioProgText" aria-live="polite"></p><progress id="audioBar" max="1" value="0" aria-label="Progress"></progress></div>
+      <button class="ghost" id="audioKeep" hidden></button>
+    </div>
+    <p class="status" id="status"></p>
+  </div>
+
+  <main>
+    <div id="welcome" class="welcome hidden">
+      <h2>Artimistal Universal Reader</h2>
+      <p>Add a book or document and listen to it from start to finish. Word, PDF, ePub, HTML, Markdown and text files work, and so do Google Docs.</p>
+      <p class="row"><button class="primary" id="welcomeAdd">Add from this device</button> <button class="ghost" id="welcomeDrive">Add from Google Drive</button></p>
+      <p class="hint">Used it on another device? <button class="link" id="welcomeSign">Sign in to Google</button> to bring your library here. <a href="privacy.html">Privacy</a></p>
+    </div>
+    <div id="bookView">
+      <h2 id="bookTitle"></h2>
+      <p class="meta" id="bookMeta"></p>
+      <p class="meta" id="audioTag"></p>
+      <div id="reader"></div>
+    </div>
+  </main>
+</div>
+
+<div class="drop" id="drop"><div>Drop files to add them to your library</div></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Paste text</h3>
+    <input type="text" id="titleInput" placeholder="Title">
+    <div id="pasteArea">
+      <p class="hint">Paste the text below. A blank line or a new line starts a new paragraph. Use *word* for italics.</p>
+      <textarea id="textInput" spellcheck="false"></textarea>
+    </div>
+    <p class="hint" id="renameHint">Deleting removes it from your library on every device and moves its Drive folder, with its audio, to the bin. Google empties the bin after 30 days. The original document is not touched.</p>
+    <div class="row">
+      <button class="primary" id="saveBtn">Save</button>
+      <button class="ghost" id="cancelBtn">Cancel</button>
+      <span class="grow"></span>
+      <button class="ghost danger" id="deleteBtn">Delete from library</button>
+    </div>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-inner">
+    <span></span>
+    <div class="b-mid">
+      <label class="speed" title="Speed"><svg class="sp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13l3.5-3.5"/></svg><input type="range" id="rate" min="1" max="4" step="0.05" value="1" aria-label="Speed"><b id="rateLabel">1.00×</b></label>
+      <div class="controls">
+        <button class="btn" id="paraBack" title="Previous paragraph (Shift + Left)" aria-label="Previous paragraph"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12l-9-6z"/></svg></button>
+        <button class="btn" id="sentBack" title="Previous sentence (Left)" aria-label="Previous sentence"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+        <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-label="Play"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn" id="sentFwd" title="Next sentence (Right)" aria-label="Next sentence"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+        <button class="btn" id="paraFwd" title="Next paragraph (Shift + Right)" aria-label="Next paragraph"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6l9 6-9 6z"/></svg></button>
+        <button class="btn" id="stopBtn" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+      </div>
+      <select id="voiceSel" aria-label="Voice" title="Voice"></select>
+    </div>
+    <div class="b-right"><span class="progress" id="progress"></span></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="google.js"></script>
+<script src="import.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
