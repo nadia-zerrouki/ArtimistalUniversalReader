@@ -486,7 +486,7 @@
   }
 
   // ---------- making audio, on a computer ----------
-  let making = null, keeping = false, lockOn = null; const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
+  let making = null, keeping = false, lockOn = null; const phone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || matchMedia("(hover: none) and (pointer: coarse)").matches;
   const mb = (n) => (n > 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB");
   const span = (min) => (min < 1.5 ? "about a minute" : min < 90 ? "about " + Math.round(min) + " minutes" : "about " + (min / 60).toFixed(1).replace(".0", "") + " hours");
   function renderAudio() {
@@ -495,10 +495,10 @@
     if (due) $("audioTag").textContent = "Audio out of date"; ["audioBtn", "logoBtn"].forEach((k) => $(k).classList.toggle("due", due)); $("logoBtn").title = due ? "Menu. This book’s audio is out of date" : "Menu";
     if (!$("audioPanel").classList.contains("on")) return;
     $("audioSum").textContent = !st.todo.length ? "This book has its audio, and it is up to date." : due ? count(st.todo.length, "part") + " of " + all + (st.todo.length === 1 ? " needs" : " need") + " updating." : st.made ? st.made + " of " + all + " parts are made. The device voice reads the rest." : "This book has no audio yet, so the device voice reads it. It will be saved in " + count(all, "part") + " of about half an hour, and play as one.";
-    $("audioMake").hidden = phone; $("audioPhone").hidden = !phone || !st.todo.length; $("audioAll").hidden = !!making || !st.todo.length; $("audioAll").textContent = due ? "Update audio" : st.made ? "Carry on making audio" : "Make audio"; $("audioStop").hidden = !making;
-    $("audioFirst").hidden = !!ls("voiceHere") || !!making; $("sampleBtn").hidden = phone; $("sampleBtn").disabled = $("narrator").disabled = !!making; $("audioProg").hidden = !$("audioProgText").textContent;
+    $("audioMake").hidden = phone; $("audioPhone").hidden = !phone; $("audioAll").hidden = !!making || !st.todo.length; $("audioAll").textContent = due ? "Update audio" : st.made ? "Carry on making audio" : "Make audio"; $("audioStop").hidden = !making;
+    $("audioFirst").hidden = !!ls("voiceHere") || !!making; $("sampleBtn").hidden = $("narrator").hidden = phone; $("voiceName").hidden = !phone; $("voiceName").textContent = voice().name; $("sampleBtn").disabled = $("narrator").disabled = !!making; $("audioProg").hidden = !$("audioProgText").textContent;
     $("audioKeep").hidden = !gone.length || keeping; $("audioKeep").textContent = "Keep this book's audio on this device (" + mb(gone.reduce((n, e) => n + e.s, 0)) + ")";
-    const sel = $("narrator"); if (!sel.options.length) A.VOICES.forEach((v) => { let g = sel.querySelector('optgroup[label="' + v.about.replace("man", "men") + '"]'); if (!g) { g = document.createElement("optgroup"); g.label = v.about.replace("man", "men"); sel.appendChild(g); } g.appendChild(new Option(v.name, v.id)); }); sel.value = voice().id;
+    const sel = $("narrator"); if (!sel.options.length) A.VOICES.forEach((v) => { let g = sel.querySelector('optgroup[label="' + v.about.replace("man", "men") + '"]'); if (!g) { g = document.createElement("optgroup"); g.label = v.about.replace("man", "men"); sel.appendChild(g); } g.appendChild(new Option(v.name, v.id)); }); sel.value = trying || voice().id; renderAsk();
   }
   function progress(t, part) { $("audioProgText").textContent = t; $("audioBar").value = part || 0; $("audioProg").hidden = !t; }
   function wake(on) { if (on && !lockOn && navigator.wakeLock) navigator.wakeLock.request("screen").then((l) => { lockOn = l; l.addEventListener("release", () => { lockOn = null; }); }, () => {}); else if (!on && lockOn) lockOn.release(); }
@@ -539,6 +539,13 @@
     keeping = false; renderAudio();
   }
   const tester = new Audio();
+  let trying = "";
+  function renderAsk() {
+    const v = trying && A.VOICES.find((x) => x.id === trying); $("voiceAsk").hidden = !v || phone; $("audioAll").disabled = !!v; if (!v) return;
+    const made = order().filter((id) => notes.books[id].aud || A.parts(id).length).length, p = $("voiceAsk").querySelector("p"), b = document.createElement("b"); b.textContent = "Use " + v.name + " for your whole library?";
+    p.replaceChildren(b, " " + (made ? (made === 1 ? "The book that has audio" : "The " + made + " books that have audio") + " will be out of date until you press Update audio." : "No audio has been made yet, so nothing has to be made again."));
+    $("voiceUse").textContent = "Use " + v.name; $("voiceKeep").textContent = "Keep " + voice().name; $("voiceUse").disabled = !!making;
+  }
   async function hearIt() {
     if (making) return; if (playing) pause(); const v = A.VOICES.find((x) => x.id === $("narrator").value); making = { id: "", stop: false }; renderAudio(); progress("Getting " + v.name + " ready…");
     try {
@@ -661,7 +668,10 @@
   on("playBtn", toggle); on("sentBack", () => jump(idx - 1, false)); on("sentFwd", () => jump(idx + 1, false)); on("paraBack", () => stepPara(-1)); on("paraFwd", () => stepPara(1));
   on("addBmBtn", () => { const s = sentences[idx]; if (!s) return; if (marks.some((m) => m.i === idx && !m.lost)) { setStatus("This sentence already has a bookmark."); return; } marks.push({ i: idx, s: s.text, label: brief(s.text, 9) }); saveMarks(); paintMarks(); renderBmPanel(); setStatus("Bookmark added."); });
   on("showBmBtn", () => panels("bmPanel")); on("audioBtn", () => panels("audioPanel")); on("audioClose", () => panels("audioPanel")); on("audioAll", makeAudio); on("audioStop", stopMaking); on("audioKeep", keepAll); on("sampleBtn", hearIt);
-  on("narrator", function () { put(notes, "voice", this.value); plan = null; held = -1; save(); renderAudio(); hearIfReady(); }, "change"); const hearIfReady = () => { if (ls("voiceHere") && !phone) hearIt(); };
+  // Picking a voice only tries it. It is used once the question is answered.
+  on("narrator", function () { trying = this.value === voice().id ? "" : this.value; renderAsk(); }, "change");
+  on("voiceKeep", () => { trying = ""; $("narrator").value = voice().id; renderAsk(); });
+  on("voiceUse", () => { if (making || !trying) return; const was = playing; if (playing) pause(); put(notes, "voice", trying); trying = ""; plan = null; held = -1; now = null; save(); renderAudio(); setStatus("The voice is now " + voice().name + "."); if (was) play(); });
   function applyRate() { $("rate").value = rate(); $("rateLabel").textContent = rate().toFixed(2) + "×"; }
   on("rate", function () { notes.rate = +this.value; $("rateLabel").textContent = rate().toFixed(2) + "×"; if (mode === "file") setRate(); }, "input"); on("rate", () => { put(notes, "rate", notes.rate); save(); if (playing && mode === "web") webSpeak(idx); }, "change");
   on("voiceSel", function () { ls("useDevice", !!this.value); if (this.value) ls("deviceVoice", this.value); else bad.clear(); held = -1; if (playing) { quiet(); startAt(idx); } else readyAudio(); }, "change");

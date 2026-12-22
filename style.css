@@ -219,3 +219,13 @@ main .lib-head h2 { font-size: 18px; margin: 0; }
 #libList .ibtn:hover { border-color: var(--line); }
 #libList .ibtn svg { fill: currentColor; stroke: none; width: 18px; height: 18px; }
 @media (max-width: 700px) { #libList .ibtn { width: 44px; height: 44px; } .lib-add .primary { min-height: 40px; font-size: 14px; } .lib-title { font-size: 16px; } .lib-meta { font-size: 13px; } }
+
+/* ---------- choosing voices ---------- */
+.v-row { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.v-row b { min-width: 48px; }
+.v-row select { flex: 0 1 230px; min-width: 0; height: 36px; border-radius: 999px; padding: 0 12px; font-size: 14px; }
+.v-row .ghost { min-height: 36px; }
+#voiceAsk { background: var(--hl); color: var(--hl-ink); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; }
+#audioPanel #voiceAsk p { margin: 0 0 10px; }
+#voiceAsk button { min-height: 36px; margin-right: 6px; }
+.primary:disabled { opacity: .45; cursor: default; }

@@ -70,13 +70,14 @@
     <div id="audioPanel" role="region" aria-label="Book audio">
       <div class="phead"><b>Book audio</b><button class="ibtn" id="audioClose" title="Close" aria-label="Close book audio"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p id="audioSum"></p>
-      <label class="line">Voice <select id="narrator" aria-label="Voice for this library"></select> <button class="ghost" id="sampleBtn">Hear it</button></label>
+      <div class="v-row"><b>Voice</b><select id="narrator" aria-label="Voice for this library"></select><button class="ghost" id="sampleBtn">Hear it</button><span id="voiceName"></span></div>
+      <div id="voiceAsk" hidden><p></p><button class="primary" id="voiceUse"></button><button class="ghost" id="voiceKeep"></button></div>
       <div id="audioMake">
         <button class="primary" id="audioAll">Make audio</button>
         <button class="ghost danger" id="audioStop" hidden>Stop</button>
         <p class="hint" id="audioFirst">The first time, the voice itself is downloaded to this computer: about 330 MB, once only.</p>
       </div>
-      <p class="hint" id="audioPhone">Audio is made on your laptop. Open the app there and press Make audio.</p>
+      <p class="hint" id="audioPhone">The voice is changed and audio is made on your laptop.</p>
       <div id="audioProg" hidden><p id="audioProgText" aria-live="polite"></p><progress id="audioBar" max="1" value="0" aria-label="Progress"></progress></div>
       <button class="ghost" id="audioKeep" hidden></button>
     </div>
@@ -159,6 +160,7 @@
 <script src="store.js"></script>
 <script src="google.js"></script>
 <script src="import.js"></script>
+<script src="voices.js"></script>
 <script src="audio.js"></script>
 <script src="app.js"></script>
 </body>

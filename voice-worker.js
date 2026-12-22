@@ -55,8 +55,8 @@ async function withNames(text, names) {
     const there = (same.match(new RegExp("(?<![\\p{L}'])" + esc(w) + "(?=s?(?:'s)?(?!\\p{L}))", "giu")) || []).length;
     if (!there) continue;
     let done = 0;
-    if (!spoken[w]) spoken[w] = bare(await sounds(w));
-    const loose = spoken[w].split("").map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[ˈˌ]?");
+    const key = accent + w; if (!spoken[key]) spoken[key] = bare(await sounds(w));
+    const loose = spoken[key].split("").map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[ˈˌ]?");
     p = p.replace(new RegExp("(^|[^\\p{L}ːˈˌ])[ˈˌ]?" + loose, "gu"), (m, a) => { done++; return a + names[w]; });
     if (done < there) return apart(same, names, esc);
   }

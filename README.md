@@ -7,12 +7,12 @@ There is no AI service, server or build step. No book text or audio is stored in
 ## Files
 
 - `index.html`, `style.css`: the page and its look
+- `topbar.css`, `voices.js`, `voice-worker.js`: the top bar, menu and player; the list of voices; the voice engine. **These three are the same files as in BOWsReader. Change both together**
 - `app.js`: library, reading, listening, find, bookmarks, notes, editing, syncing
-- `topbar.css`: the top bar and menu; the same file as in BOWsReader, so change both together
 - `store.js`: storage on the device, sentence splitting, merging changes between devices
 - `import.js`, `vendor/`: turning files into text (mammoth 1.9.0, JSZip 3.10.1, PDF.js 3.11.174)
 - `google.js`: Google sign-in, file chooser, reading and saving Drive files
-- `audio.js`, `voice-worker.js`: making, storing and playing book audio with the Kokoro voice
+- `audio.js`: making, storing and playing book audio with the Kokoro voice
 - `config.js`: the Google client ID (not a secret)
 - `sw.js`, `manifest.webmanifest`, icons: make it installable and available offline
 
@@ -24,11 +24,19 @@ There is no AI service, server or build step. No book text or audio is stored in
 - A sentence list is stored inside each MP3, so highlighting stays exact. Changing how `store.js` splits sentences marks existing audio as out of date.
 - The newest change wins between devices, separately for each book's title, text, place and bookmarks.
 - This site shares its web address with other apps, so all storage names start with `aur:` or `artimistal`.
-- After changing any file, raise the number in `sw.js`.
+- Picking a voice only tries it. Once it is used, existing audio is out of date but still plays, and is replaced part by part.
 
 ## Tests
 
 `tests/test_app.py` runs the app against a pretend Google with made-up text. `TEST_FILES` is a folder holding `word.docx`, `e.epub`, `h.html`, `m.md`, `p.pdf`, `Big & Long.txt` and `tone.mp3`.
+
+## Releasing
+
+1. Run `tests/test_app.py`.
+2. Raise the number in `sw.js`, and add any new file to its list.
+3. If a shared file changed, copy it to BOWsReader and release that one too.
+4. Push to `main`. It is live in a few minutes.
+5. Update the guide in Drive.
 
 ## To do later
 
