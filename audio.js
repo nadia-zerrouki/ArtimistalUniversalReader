@@ -6,8 +6,38 @@ window.BookAudio = (() => {
   const FRAME = 0.024, BYTES = 192;          // one MP3 frame at 24 kHz, 64 kbps
   const MIN = 20000, MAX = 36000, ONE_IN = 24;  // letters in a part; how often a paragraph may end one
   const v = (id, name, about, british) => ({ id, name, about, sound: { [id]: 1 }, speech: { [id]: 1 }, speed: 1, british: !!british });
-  const VOICES = [v("af_heart", "Heart", "American woman"), v("af_bella", "Bella", "American woman"), v("bf_emma", "Emma", "British woman", true), v("bf_isabella", "Isabella", "British woman", true),
-    v("am_michael", "Michael", "American man"), v("am_fenrir", "Fenrir", "American man"), v("bm_george", "George", "British man", true), v("bm_fable", "Fable", "British man", true)];
+  // Within each group, the voices the makers rate highest come first.
+  const VOICES = [
+    v("af_heart", "Heart", "American woman"),
+    v("af_bella", "Bella", "American woman"),
+    v("af_nicole", "Nicole", "American woman"),
+    v("af_aoede", "Aoede", "American woman"),
+    v("af_kore", "Kore", "American woman"),
+    v("af_sarah", "Sarah", "American woman"),
+    v("af_nova", "Nova", "American woman"),
+    v("af_sky", "Sky", "American woman"),
+    v("af_alloy", "Alloy", "American woman"),
+    v("af_jessica", "Jessica", "American woman"),
+    v("af_river", "River", "American woman"),
+    v("bf_emma", "Emma", "British woman", true),
+    v("bf_isabella", "Isabella", "British woman", true),
+    v("bf_alice", "Alice", "British woman", true),
+    v("bf_lily", "Lily", "British woman", true),
+    v("am_michael", "Michael", "American man"),
+    v("am_fenrir", "Fenrir", "American man"),
+    { id: "mix_michael_fenrir", name: "Michael and Fenrir", about: "American man", sound: { am_michael: 0.7, am_fenrir: 0.3 }, speech: { am_fenrir: 1 }, speed: 0.97 },
+    v("am_puck", "Puck", "American man"),
+    v("am_echo", "Echo", "American man"),
+    v("am_eric", "Eric", "American man"),
+    v("am_liam", "Liam", "American man"),
+    v("am_onyx", "Onyx", "American man"),
+    v("am_santa", "Santa", "American man"),
+    v("am_adam", "Adam", "American man"),
+    v("bm_george", "George", "British man", true),
+    v("bm_fable", "Fable", "British man", true),
+    v("bm_lewis", "Lewis", "British man", true),
+    v("bm_daniel", "Daniel", "British man", true)
+  ];
   const voice = (id) => VOICES.find((x) => x.id === id) || VOICES[0];
 
   // ---------- planning ----------

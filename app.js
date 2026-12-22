@@ -498,7 +498,7 @@
     $("audioMake").hidden = phone; $("audioPhone").hidden = !phone || !st.todo.length; $("audioAll").hidden = !!making || !st.todo.length; $("audioAll").textContent = due ? "Update audio" : st.made ? "Carry on making audio" : "Make audio"; $("audioStop").hidden = !making;
     $("audioFirst").hidden = !!ls("voiceHere") || !!making; $("sampleBtn").hidden = phone; $("sampleBtn").disabled = $("narrator").disabled = !!making; $("audioProg").hidden = !$("audioProgText").textContent;
     $("audioKeep").hidden = !gone.length || keeping; $("audioKeep").textContent = "Keep this book's audio on this device (" + mb(gone.reduce((n, e) => n + e.s, 0)) + ")";
-    const sel = $("narrator"); if (!sel.options.length) A.VOICES.forEach((v) => sel.add(new Option(v.name + " (" + v.about + ")", v.id))); sel.value = voice().id;
+    const sel = $("narrator"); if (!sel.options.length) A.VOICES.forEach((v) => { let g = sel.querySelector('optgroup[label="' + v.about.replace("man", "men") + '"]'); if (!g) { g = document.createElement("optgroup"); g.label = v.about.replace("man", "men"); sel.appendChild(g); } g.appendChild(new Option(v.name, v.id)); }); sel.value = voice().id;
   }
   function progress(t, part) { $("audioProgText").textContent = t; $("audioBar").value = part || 0; $("audioProg").hidden = !t; }
   function wake(on) { if (on && !lockOn && navigator.wakeLock) navigator.wakeLock.request("screen").then((l) => { lockOn = l; l.addEventListener("release", () => { lockOn = null; }); }, () => {}); else if (!on && lockOn) lockOn.release(); }
