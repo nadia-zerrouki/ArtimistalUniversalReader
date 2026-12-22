@@ -2,7 +2,7 @@
   "name": "Artimistal Universal Reader",
   "short_name": "Artimistal",
   "description": "Listen to any book or document from start to finish.",
-  "id": "./",
+  "id": "/ArtimistalUniversalReader/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
