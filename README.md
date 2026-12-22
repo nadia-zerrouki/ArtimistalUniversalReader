@@ -41,3 +41,7 @@ There is no AI service, server or build step. No book text or audio is stored in
 ## To do later
 
 - Make the home, privacy and terms pages properly. The current ones are quick versions, written so the Google sign-in could be published. Have the terms and privacy pages checked before the app is offered to other people.
+
+## Copyright
+
+Copyright 2026 Nadia Zerrouki. All rights reserved. No licence is granted. See `LICENSE`.

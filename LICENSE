@@ -1,0 +1,11 @@
+Copyright (c) 2026 Nadia Zerrouki. All rights reserved.
+
+No licence is granted. This code is public so that the app can be hosted. You may
+view it, and fork it within GitHub as GitHub's Terms of Service allow. You may not
+otherwise copy, change, publish, distribute, sell or use it, in whole or in part,
+without written permission from the copyright owner, except where the law allows it.
+
+This notice does not cover third-party software and fonts that the app includes or
+loads, which belong to their owners and stay under their own licences. They include
+everything in the "vendor" folder (JSZip, Mammoth and PDF.js), the Kokoro voice and
+kokoro-js, phonemizer, lamejs, and the Literata and Inter fonts.
