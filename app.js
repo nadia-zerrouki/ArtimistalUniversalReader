@@ -37,7 +37,15 @@
   const timers = {};
   const later = (k, ms, f) => { clearTimeout(timers[k]); timers[k] = setTimeout(f, ms); };
   const flush = () => { clearTimeout(timers.save); return S.set("notes", notes).catch(() => showNotice("This device could not save. Its storage may be full.")); };
-  function save() { later("save", 400, flush); later("push", 8000, () => sync(true)); }
+  // Beside "Sync" in the menu: when this device last synced, or that something here has not reached Google yet.
+  let edits = 0;
+  function renderSync() {
+    const at = ls("synced") || 0, d = new Date(at), today = d.toDateString() === new Date().toDateString();
+    $("syncTime").textContent = !at ? "Not synced yet" : ls("unsent") ? "Changes waiting"
+      : "Synced " + (today ? "" : d.toLocaleDateString("en-AU", { day: "numeric", month: "short" }) + ", ") + d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
+  }
+  // "own" is a change that the sync itself made and is about to send.
+  function save(own) { if (!own) { edits++; ls("unsent", true); renderSync(); } later("save", 400, flush); later("push", 8000, () => sync(true)); }
   const saveText = () => { textAt = Date.now(); plan = null; const id = notes.current, t = { at: textAt, paras: paras.slice() }; save(); return S.set("text:" + id, t).catch(() => showNotice("This device could not save the text. Its storage may be full.")); };
   const saveMarks = () => { put(cur(), "bm", marks.map((m) => ({ i: m.i, s: m.s, label: m.label }))); save(); };
   const savePlace = () => { const b = cur(), s = sentences[idx]; if (b && s) { put(b, "at", { i: idx, s: s.text }); save(); } };
@@ -455,17 +463,17 @@
   async function checkDoc(id) {
     const b = notes.books[id], s = b.src; if (!s) return ""; const i = await G.fileInfo(s.id); if (i.modifiedTime === s.mod) return "";
     const list = I.gdocToParas(await G.docText(s.id)), h = S.hash(list.join("\n")), t = await S.get("text:" + id); if (!list.length) return "";
-    const seen = () => put(notes.books[id], "src", { id: s.id, mod: i.modifiedTime, h }), take = async () => { seen(); await S.set("text:" + id, { at: Date.now(), paras: list }); save(); };
+    const seen = () => put(notes.books[id], "src", { id: s.id, mod: i.modifiedTime, h }), take = async () => { seen(); await S.set("text:" + id, { at: Date.now(), paras: list }); save(true); };
     if (h === s.h) { put(b, "src", { id: s.id, mod: i.modifiedTime, h }); return ""; }
     if (!t || S.hash(t.paras.join("\n")) === s.h) { await take(); return b.title; }
-    ask("“" + b.title + "” has changed in Google Docs, and you have also edited it here. Which version do you want to read?", "The Google Doc", "Keep my edits", () => take().then(() => { if (id === notes.current) reopen(); }), () => { seen(); save(); }); return "";
+    ask("“" + b.title + "” has changed in Google Docs, and you have also edited it here. Which version do you want to read?", "The Google Doc", "Keep my edits", () => take().then(() => { save(); if (id === notes.current) reopen(); }), () => { seen(); save(); }); return "";
   }
   function explain(e) { return e && e.status === 401 ? "Your Google sign-in has run out. Press the sync button to sign in again." : !navigator.onLine ? "You are offline. Everything on this device still works." : "Google could not be reached. Everything on this device still works." + detail(e); }
   async function sync(quiet) {
     if (!G.ready()) { if (!quiet) showNotice("The Google connection has not been set up yet. Your library is kept on this device."); return; }
     if (busy) { later("push", 4000, () => sync(quiet)); return; } if (!navigator.onLine) { if (!quiet) showNotice(explain()); return; }
     if (!G.signedIn()) { if (!quiet) { await flush(); G.signIn(false); } return; }
-    busy = true; clearTimeout(timers.push); const full = !quiet || Date.now() - lastSync > 60000, news = []; let changed = false; if (!quiet) setStatus("Syncing with Google…");
+    busy = true; clearTimeout(timers.push); const full = !quiet || Date.now() - lastSync > 60000, news = [], had = edits; let changed = false, trouble = false; if (!quiet) setStatus("Syncing with Google…");
     const before = () => JSON.stringify([notes.current, notes.rate, notes.voice, order().map((id) => { const b = notes.books[id]; return [id, b.title, b.at, b.bm]; })]), was = before();
     try {
       await G.rememberAccount(); const remote = await G.readNotes(), at = notes.currentAt || 0, open = notes.current, boardAt = notes.boardAt || 0; notes = S.merge(notes, remote); board = notes.board || [];
@@ -474,12 +482,12 @@
       for (const id of Object.keys(notes.books)) {
         const b = notes.books[id];
         if (b.gone) { if (b.gone === 1 && b.dir) await G.change(b.dir.id, { trashed: true }).catch((e) => { if (e.status !== 404) throw e; }); if (b.gone === 1) { await S.del("text:" + id); await A.readList(id); await A.forget(id); put(notes.books[id], "gone", 2); } continue; }
-        if (full) try { const t = await checkDoc(id); if (t) { news.push(t); if (id === notes.current) changed = true; } } catch (e) { if (e.status === 401) throw e; if (!quiet) showNotice("“" + b.title + "” could not be checked in Google Docs." + detail(e)); }
+        if (full) try { const t = await checkDoc(id); if (t) { news.push(t); if (id === notes.current) changed = true; } } catch (e) { if (e.status === 401) throw e; trouble = true; if (!quiet) showNotice("“" + b.title + "” could not be checked in Google Docs." + detail(e)); }
         if (await syncText(id) && id === notes.current) changed = true; await refile(id);
         if (b.aud && ls("aud:" + id) !== b.aud) { await A.readList(id); await A.pull(id); ls("aud:" + id, b.aud); if (id === notes.current) { renderAudio(); readyAudio(); } }
       }
       const sent = JSON.stringify(notes); if (!remote || JSON.stringify(S.merge(S.blank(), remote)) !== sent) await G.writeNotes(JSON.parse(sent));
-      await flush(); if (JSON.stringify(notes) !== sent) save(); if (full) lastSync = Date.now();
+      await flush(); if (JSON.stringify(notes) !== sent) save(); if (full) lastSync = Date.now(); if (!trouble) ls("synced", Date.now()); if (edits === had) ls("unsent", false); renderSync();
       if (changed || before() !== was) await reopen(); if (!quiet || news.length) setStatus(news.length ? "Updated from Google Docs: " + news.join(", ") + "." : "Up to date."); later("ok", 4000, () => { if ($("status").textContent === "Up to date.") setStatus(""); });
     } catch (e) { flush(); if (!quiet) setStatus(""); if (!quiet || e.status !== 401) showNotice(explain(e)); }
     busy = false;
@@ -650,7 +658,7 @@
   // ---------- buttons ----------
   const on = (id, f, ev) => $(id).addEventListener(ev || "click", f);
   const menus = [["addBtn", "addMenu"], ["logoBtn", "logoMenu"]], shut = (not) => { $("rowMenu").classList.add("hidden"); menus.forEach(([b, m]) => { if (m !== not) { $(m).classList.add("hidden"); $(b).setAttribute("aria-expanded", "false"); } }); };
-  menus.forEach(([b, m]) => { on(b, (e) => { e.stopPropagation(); shut(m); const h = $(m).classList.toggle("hidden"); $(b).setAttribute("aria-expanded", String(!h)); }); on(m, (e) => { if (e.target !== $("forgetBtn") || !sure) shut(); }); }); document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) shut(); });
+  menus.forEach(([b, m]) => { on(b, (e) => { e.stopPropagation(); shut(m); renderSync(); const h = $(m).classList.toggle("hidden"); $(b).setAttribute("aria-expanded", String(!h)); }); on(m, (e) => { if (e.target !== $("forgetBtn") || !sure) shut(); }); }); document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) shut(); });
   on("bookSel", function () { pickBook(this.value); }, "change"); on("libBtn", () => showLib(!lib)); on("rowMenu", () => shut()); addEventListener("popstate", () => showLib(false, true)); on("addFileBtn", () => $("fileInput").click()); on("welcomeAdd", () => $("fileInput").click()); on("addDriveBtn", addFromDrive); on("welcomeDrive", addFromDrive); on("welcomeSign", () => sync(false));
   on("fileInput", (e) => { const l = Array.from(e.target.files); e.target.value = ""; importFiles(l); }, "change"); on("newBtn", () => openModal("new")); on("renameBtn", () => openModal("rename")); on("delBtn", () => openModal("delete")); ["syncBtn", "syncNow"].forEach((k) => on(k, () => { showNotice(""); sync(false); })); on("addNoteBtn", addBoardNote);
   let sure = false;

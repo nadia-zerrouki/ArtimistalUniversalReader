@@ -21,6 +21,7 @@
 .menu button, .menu a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 14px Inter, sans-serif; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .menu button:hover, .menu button:focus-visible, .menu a:hover, .menu a:focus-visible { background: var(--sec); outline: none; }
 .menu button:disabled { opacity: .45; cursor: default; }
+.menu small { font-size: 12px; color: var(--muted); }
 .menu hr { width: auto; height: 1px; margin: 5px 10px; border: 0; background: var(--line); }
 @media (max-width: 700px) {
   .topbar header { grid-template-columns: minmax(0, 1fr); }
