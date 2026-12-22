@@ -442,9 +442,9 @@
   const mb = (n) => (n > 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB");
   const span = (min) => (min < 1.5 ? "about a minute" : min < 90 ? "about " + Math.round(min) + " minutes" : "about " + (min / 60).toFixed(1).replace(".0", "") + " hours");
   function renderAudio() {
-    const id = notes.current; $("audioTag").textContent = ""; $("audioBtn").classList.remove("due"); if (!cur() || !sentences.length) return;
+    const id = notes.current; $("audioTag").textContent = ""; ["audioBtn", "logoBtn"].forEach((k) => $(k).classList.remove("due")); if (!cur() || !sentences.length) return;
     const st = A.state(id, planNow()), all = plan.parts.length, due = st.todo.length > 0 && st.old.length > 0, gone = A.missing(id);
-    if (due) $("audioTag").textContent = "Audio out of date"; $("audioBtn").classList.toggle("due", due);
+    if (due) $("audioTag").textContent = "Audio out of date"; ["audioBtn", "logoBtn"].forEach((k) => $(k).classList.toggle("due", due)); $("logoBtn").title = due ? "Menu. This book’s audio is out of date" : "Menu: sync, book audio, rename, delete";
     if (!$("audioPanel").classList.contains("on")) return;
     $("audioSum").textContent = !st.todo.length ? "This book has its audio, and it is up to date." : due ? count(st.todo.length, "part") + " of " + all + (st.todo.length === 1 ? " needs" : " need") + " updating." : st.made ? st.made + " of " + all + " parts are made. The device voice reads the rest." : "This book has no audio yet, so the device voice reads it. It will be saved in " + count(all, "part") + " of about half an hour, and play as one.";
     $("audioMake").hidden = phone; $("audioPhone").hidden = !phone || !st.todo.length; $("audioAll").hidden = !!making || !st.todo.length; $("audioAll").textContent = due ? "Update audio" : st.made ? "Carry on making audio" : "Make audio"; $("audioStop").hidden = !making;
@@ -613,7 +613,7 @@
   });
   on("playBtn", toggle); on("sentBack", () => jump(idx - 1, false)); on("sentFwd", () => jump(idx + 1, false)); on("paraBack", () => stepPara(-1)); on("paraFwd", () => stepPara(1));
   on("addBmBtn", () => { const s = sentences[idx]; if (!s) return; if (marks.some((m) => m.i === idx && !m.lost)) { setStatus("This sentence already has a bookmark."); return; } marks.push({ i: idx, s: s.text, label: brief(s.text, 9) }); saveMarks(); paintMarks(); renderBmPanel(); setStatus("Bookmark added."); });
-  on("showBmBtn", () => panels("bmPanel")); on("audioBtn", () => panels("audioPanel")); on("audioAll", makeAudio); on("audioStop", stopMaking); on("audioKeep", keepAll); on("sampleBtn", hearIt);
+  on("showBmBtn", () => panels("bmPanel")); on("audioBtn", () => panels("audioPanel")); on("audioClose", () => panels("audioPanel")); on("audioAll", makeAudio); on("audioStop", stopMaking); on("audioKeep", keepAll); on("sampleBtn", hearIt);
   on("narrator", function () { put(notes, "voice", this.value); plan = null; held = -1; save(); renderAudio(); hearIfReady(); }, "change"); const hearIfReady = () => { if (ls("voiceHere") && !phone) hearIt(); };
   function applyRate() { $("rate").value = rate(); $("rateLabel").textContent = rate().toFixed(2) + "×"; }
   on("rate", function () { notes.rate = +this.value; $("rateLabel").textContent = rate().toFixed(2) + "×"; if (mode === "file") setRate(); }, "input"); on("rate", () => { put(notes, "rate", notes.rate); save(); if (playing && mode === "web") webSpeak(idx); }, "change");
