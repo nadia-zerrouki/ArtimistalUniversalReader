@@ -59,7 +59,6 @@ header { padding: 6px 0; display: flex; flex-wrap: wrap; align-items: center; ju
 #editBtn.on { border-color: #d9a520; }
 #showBmBtn svg { fill: #e05555; stroke: #c23b3b; }
 #showBmBtn.on { border-color: #c23b3b; }
-#moreBtn svg { fill: currentColor; stroke: none; }
 .menu { position: absolute; right: 0; top: 36px; z-index: 20; min-width: 190px; padding: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.16); display: flex; flex-direction: column; }
 .menu button { text-align: left; background: none; border: 0; border-radius: 999px; padding: 7px 12px; font: 13px Inter, sans-serif; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
 .menu button:hover, .menu button:focus-visible { background: var(--sec); outline: none; }
@@ -224,3 +223,10 @@ body.editing #addBmBtn, body.editing #showBmBtn, body.editing #bmPanel, body.edi
   #narrator { font-size: 16px; }
 }
 @media (max-width: 400px) and (pointer: coarse) { .row2 { gap: 5px; } }
+.row1 { position: relative; }
+#logoBtn { display: flex; align-items: center; gap: 2px; flex: none; padding: 2px 4px 2px 2px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
+#logoBtn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#logoBtn:hover, #logoBtn[aria-expanded=true] { border-color: var(--accent); color: var(--ink); }
+#logoBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#logoMenu { left: 0; right: auto; top: calc(100% + 6px); transform: none; }
+@media (pointer: coarse) { #logoBtn { min-height: 44px; } #appIcon { width: 32px; height: 32px; } }

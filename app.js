@@ -412,7 +412,7 @@
     if (!t || S.hash(t.paras.join("\n")) === s.h) { await take(); return b.title; }
     ask("“" + b.title + "” has changed in Google Docs, and you have also edited it here. Which version do you want to read?", "The Google Doc", "Keep my edits", () => take().then(() => { if (id === notes.current) reopen(); }), () => { seen(); save(); }); return "";
   }
-  function explain(e) { return e && e.status === 401 ? "Your Google sign-in has run out. Choose “Sync with Google” in the menu to sign in again." : !navigator.onLine ? "You are offline. Everything on this device still works." : "Google could not be reached. Everything on this device still works." + detail(e); }
+  function explain(e) { return e && e.status === 401 ? "Your Google sign-in has run out. Press the logo, then “Sync with Google”, to sign in again." : !navigator.onLine ? "You are offline. Everything on this device still works." : "Google could not be reached. Everything on this device still works." + detail(e); }
   async function sync(quiet) {
     if (!G.ready()) { if (!quiet) showNotice("The Google connection has not been set up yet. Your library is kept on this device."); return; }
     if (busy) { later("push", 4000, () => sync(quiet)); return; } if (!navigator.onLine) { if (!quiet) showNotice(explain()); return; }
@@ -594,7 +594,7 @@
 
   // ---------- buttons ----------
   const on = (id, f, ev) => $(id).addEventListener(ev || "click", f);
-  const menus = [["addBtn", "addMenu"], ["moreBtn", "moreMenu"]], shut = (not) => menus.forEach(([b, m]) => { if (m !== not) { $(m).classList.add("hidden"); $(b).setAttribute("aria-expanded", "false"); } });
+  const menus = [["addBtn", "addMenu"], ["logoBtn", "logoMenu"]], shut = (not) => menus.forEach(([b, m]) => { if (m !== not) { $(m).classList.add("hidden"); $(b).setAttribute("aria-expanded", "false"); } });
   menus.forEach(([b, m]) => { on(b, (e) => { e.stopPropagation(); shut(m); const h = $(m).classList.toggle("hidden"); $(b).setAttribute("aria-expanded", String(!h)); }); on(m, () => { if (!sure) shut(); }); }); document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) shut(); });
   on("bookSel", function () { touched = true; openBook(this.value); }, "change"); on("addFileBtn", () => $("fileInput").click()); on("welcomeAdd", () => $("fileInput").click()); on("addDriveBtn", addFromDrive); on("welcomeDrive", addFromDrive); on("welcomeSign", () => sync(false));
   on("fileInput", (e) => { const l = Array.from(e.target.files); e.target.value = ""; importFiles(l); }, "change"); on("newBtn", () => openModal("new")); on("renameBtn", () => openModal("rename")); on("syncBtn", () => { showNotice(""); sync(false); }); on("addNoteBtn", addBoardNote);

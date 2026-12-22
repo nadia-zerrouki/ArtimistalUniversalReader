@@ -22,7 +22,15 @@
   <div class="topbar">
     <header>
       <div class="row1">
-        <img id="appIcon" alt="" src="icon-192.png" width="30" height="30">
+        <button id="logoBtn" title="Menu: sync, rename, delete" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><img id="appIcon" alt="" src="icon-192.png" width="30" height="30"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="menu hidden" id="logoMenu" role="menu">
+          <button role="menuitem" id="syncBtn">Sync with Google</button>
+          <button role="menuitem" id="renameBtn">Rename or delete</button>
+          <button role="menuitem" id="forgetBtn">Remove everything from this device</button>
+          <button role="menuitem" id="installBtn" class="hidden">Install as app</button>
+          <a role="menuitem" href="privacy.html">Privacy</a>
+          <a role="menuitem" href="terms.html">Terms</a>
+        </div>
         <select id="bookSel" aria-label="Book or document"></select>
       </div>
       <div class="row2">
@@ -32,20 +40,11 @@
         <button class="ibtn" id="showBmBtn" title="Bookmarks" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
         <button class="ibtn" id="addBmBtn" title="Bookmark this sentence" aria-label="Bookmark this sentence"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg></button>
         <button class="ibtn" id="audioBtn" title="Book audio" aria-label="Book audio" aria-expanded="false" aria-controls="audioPanel"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></button>
-        <button class="ibtn" id="moreBtn" title="More: sync, notes, rename or delete" aria-label="More options" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+        <button class="ibtn" id="addNoteBtn" title="Add note" aria-label="Add note"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v9l-6 6H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 20v-5a1 1 0 0 1 1-1h5"/><path d="M8 9h8M8 13h3"/></svg></button>
         <div class="menu hidden" id="addMenu" role="menu">
           <button role="menuitem" id="addFileBtn">From this device</button>
           <button role="menuitem" id="addDriveBtn">From Google Drive</button>
           <button role="menuitem" id="newBtn">Paste text</button>
-        </div>
-        <div class="menu hidden" id="moreMenu" role="menu">
-          <button role="menuitem" id="syncBtn">Sync with Google</button>
-          <button role="menuitem" id="addNoteBtn">Add note</button>
-          <button role="menuitem" id="renameBtn">Rename or delete</button>
-          <button role="menuitem" id="installBtn" class="hidden">Install as app</button>
-          <button role="menuitem" id="forgetBtn">Remove everything from this device</button>
-          <a role="menuitem" href="privacy.html">Privacy</a>
-          <a role="menuitem" href="terms.html">Terms</a>
         </div>
       </div>
       <input type="file" id="fileInput" class="hidden" multiple accept=".txt,.text,.md,.markdown,.html,.htm,.xhtml,.docx,.epub,.pdf">
