@@ -67,10 +67,10 @@ with sync_playwright() as p:
     # deleting
     g.click('#libBtn'); g.wait_for_timeout(500); g.click('#libList li.now .ibtn'); g.click('#delBtn'); check('delete asks first', 'Delete “Long: Book”?' in g.inner_text('#modalTitle') and g.is_visible('#renameHint') and not g.is_visible('#titleInput')); g.click('#cancelBtn'); check('cancel keeps it', g.evaluate("[...bookSel.options].some(o=>o.text==='Long: Book')")); g.click('#libList li.now .ibtn'); g.click('#delBtn'); g.click('#deleteBtn'); g.wait_for_timeout(500); g.click('#logoBtn'); g.click('#syncBtn'); wait(g, "/Up to date/.test(document.getElementById('status').textContent)"); check('deleted book goes to the bin', any(f['name'] == 'Long Book' and f.get('trashed') for f in G.files.values()))
     h.click('#logoBtn'); h.click('#syncBtn'); h.wait_for_timeout(3000); wait(h, "window.bookSel&&[...bookSel.options].every(o=>o.text!=='Long: Book')"); check('and leaves the phone', True)
-    d = device()[1]; d.goto(URL); d.wait_for_timeout(500); d.click('#logoBtn'); check('menu order', d.evaluate("[...logoMenu.children].filter(e=>e.textContent&&e.offsetHeight).map(e=>e.textContent).join()") == 'Sync Not synced yet,Book audio,Privacy,Terms,Clear device'); d.screenshot(path='/tmp/s_menu_new.png')
-    for name in ('Privacy', 'Terms'):
+    d = device()[1]; d.goto(URL); d.wait_for_timeout(500); d.click('#logoBtn'); check('menu order', d.evaluate("[...logoMenu.children].filter(e=>e.textContent&&e.offsetHeight).map(e=>e.textContent).join()") == 'Sync Not synced yet,Book audio,Privacy,Terms,Contact,Clear device'); d.screenshot(path='/tmp/s_menu_new.png')
+    for name in ('Privacy', 'Terms', 'Contact'):
         with d.context.expect_page() as new: d.click('#logoMenu >> text=' + name)
-        q = new.value; q.wait_for_load_state(); check(name + ' opens', name.lower() in q.url and 'Artimistal' in q.inner_text('h1'), q.url); q.close(); d.click('#logoBtn')
+        q = new.value; q.wait_for_load_state(); check(name + ' opens', name.lower() in q.url and 'Artimistal' in q.inner_text('.brand'), q.url); q.close(); d.click('#logoBtn')
     d.keyboard.press('Escape'); d.evaluate('0')
     # undo and redo, also after using find; typing is kept when moving on or pressing Done
     d.keyboard.press('Escape'); d.set_input_files('#fileInput', D + 'm.md'); d.wait_for_selector('.s'); d.wait_for_timeout(400); T = lambda: d.evaluate("[...reader.querySelectorAll('p[data-p]')].map(e=>e.textContent.trim())"); A0 = T()

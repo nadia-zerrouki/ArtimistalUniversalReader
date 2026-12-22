@@ -229,3 +229,23 @@ main .lib-head h2 { font-size: 18px; margin: 0; }
 #audioPanel #voiceAsk p { margin: 0 0 10px; }
 #voiceAsk button { min-height: 36px; margin-right: 6px; }
 .primary:disabled { opacity: .45; cursor: default; }
+
+/* The front page, shown to anyone who has not opened a document yet. */
+.front { text-align: center; }
+.front > img { width: 72px; height: 72px; border-radius: 18px; }
+.front h1 { font: 600 28px/1.25 Literata, Georgia, serif; margin: 12px 0 8px; }
+.front .lead { font-size: 16px; line-height: 1.6; max-width: 46ch; margin: 0 auto 18px; color: var(--ink); }
+.facts { max-width: 620px; margin: 26px auto 0; display: grid; gap: 12px; text-align: left; }
+.facts section { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.facts h2 { font: 600 15px/1.4 Inter, system-ui, sans-serif; margin: 0 0 6px; }
+.facts p, .facts li { font-size: 14px; line-height: 1.6; margin: 0 0 4px; color: var(--ink); max-width: none; }
+.facts ul { margin: 0; padding-left: 18px; }
+.foot { margin: 22px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+.foot a { color: var(--accent); padding: 10px 0; }
+.welcome .front .lead { color: var(--ink); }
+.welcome .facts p { margin: 0; color: var(--ink); max-width: none; }
+noscript { display: block; padding: 20px; background: var(--paper); }
+/* Nothing to play or edit yet: show only the menu and the front page. */
+body.front-only .row2, body.front-only #bookSel, body.front-only #bar { display: none; }
+.welcome { padding: 24px 0 8px; }
+.welcome .primary, .welcome .ghost { min-height: 44px; padding: 10px 20px; font-size: 15px; }

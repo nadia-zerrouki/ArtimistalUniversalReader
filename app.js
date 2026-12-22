@@ -61,7 +61,7 @@
     ["findBtn", "editBtn", "addBmBtn", "showBmBtn", "audioBtn", "playBtn", "sentBack", "sentFwd", "paraBack", "paraFwd"].forEach((k) => { $(k).disabled = !has; });
     $("libBtn").disabled = !any; if (!any) lib = false; $("board").classList.toggle("hidden", lib); $("addNoteBtn").disabled = lib;  // notes would cover the rows
     if (lib) ["findBtn", "editBtn", "addBmBtn", "showBmBtn"].forEach((k) => { $(k).disabled = true; });
-    $("welcome").classList.toggle("hidden", any); $("bookView").classList.toggle("hidden", !any || lib); $("libView").classList.toggle("hidden", !lib); $("libBtn").classList.toggle("on", lib); $("libBtn").setAttribute("aria-expanded", String(lib));
+    document.body.classList.toggle("front-only", !any); $("welcome").classList.toggle("hidden", any); $("bookView").classList.toggle("hidden", !any || lib); $("libView").classList.toggle("hidden", !lib); $("libBtn").classList.toggle("on", lib); $("libBtn").setAttribute("aria-expanded", String(lib));
   }
 
   // ---------- library ----------

@@ -1,0 +1,17 @@
+/* Privacy, terms and contact pages. This file is the same in BOWsReader and Artimistal Universal Reader; change both together. */
+:root { color-scheme: light dark; --bg: light-dark(#f6f4ef, #15171c); --paper: light-dark(#fffefb, #1d2026); --ink: light-dark(#26282b, #e8e6e0); --muted: light-dark(#666a70, #a0a3a8); --line: light-dark(#e2ded5, #343840); --link: light-dark(#2b5f86, #9cc8ea); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 Inter, system-ui, sans-serif; }
+.page { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
+article { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px 30px; margin: 18px 0; }
+h1 { font: 600 27px/1.25 Literata, Georgia, serif; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 28px 0 6px; }
+p { margin: 0 0 12px; } ul { margin: 0 0 12px; padding-left: 20px; } li { margin-bottom: 6px; }
+a { color: var(--link); overflow-wrap: anywhere; }
+.date { color: var(--muted); font-size: 14px; }
+.contact { font-size: 18px; font-weight: 600; }
+footer { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; }
+footer a { display: inline-block; padding: 8px 0; } footer a[aria-current] { color: var(--ink); text-decoration: none; font-weight: 600; }
+@media (max-width: 480px) { article { padding: 20px 18px 24px; } }

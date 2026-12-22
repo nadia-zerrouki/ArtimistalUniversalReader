@@ -15,6 +15,7 @@ There is no AI service, server or build step. No book text or audio is stored in
 - `audio.js`: making, storing and playing book audio with the Kokoro voice
 - `config.js`: the Google client ID (not a secret)
 - `sw.js`, `manifest.webmanifest`, icons: make it installable and available offline
+- `privacy.html`, `terms.html`, `contact.html`, `pages.css`: the public pages. `pages.css` is the same file as in BOWsReader
 
 ## How it works
 
@@ -32,12 +33,15 @@ There is no AI service, server or build step. No book text or audio is stored in
 
 ## Releasing
 
-1. Run `tests/test_app.py`.
-2. Raise the number in `sw.js`, and add any new file to its list.
-3. If a shared file changed, copy it to BOWsReader and release that one too.
-4. Push to `main`. It is live in a few minutes.
-5. Update the documents in Drive (technical spec, guide if a screen changed, enhancement log), the code zip there, and Claude's safety copy.
+Before the first release on any web address, and whenever sign-in, public pages or the address change, go through "Guide - App Building - Trust and Release Checklist" in Drive. Reason: on 23 December 2026 Google marked BOWsReader as deceptive one day after it went live.
+
+1. Run `RELEASE=1 python3 tests/test_pages.py`. It fails while the contact address or date is missing from the public pages.
+2. Run `tests/test_app.py`.
+3. Raise the number in `sw.js`, and add any new file to its list.
+4. If a shared file changed, copy it to BOWsReader and release that one too.
+5. Push to `main`. It is live in a few minutes.
+6. Update the documents in Drive (technical spec, guide if a screen changed, enhancement log), the code zip there, and Claude's safety copy.
 
 ## To do later
 
-- Make the home, privacy and terms pages properly. The current ones are quick versions, written so the Google sign-in could be published. Have the terms and privacy pages checked before the app is offered to other people.
+- Have the terms and privacy pages checked by a lawyer before the app is offered to other people.

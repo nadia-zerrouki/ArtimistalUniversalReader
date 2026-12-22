@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Artimistal Universal Reader</title>
-<meta name="description" content="Listen to any book or document from start to finish.">
-<meta name="robots" content="noindex">
+<title>Artimistal Universal Reader - listen to any book or document</title>
+<meta name="description" content="Listen to any book or document from start to finish. Opens Word, PDF, ePub, text files and Google Docs. It can open only the files you pick.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141719" media="(prefers-color-scheme: dark)">
@@ -17,6 +16,7 @@
 <link rel="stylesheet" href="topbar.css">
 </head>
 <body>
+<noscript>Artimistal Universal Reader reads books and documents aloud. It needs JavaScript to run. <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a> <a href="contact.html">Contact</a></noscript>
 <div id="sky" aria-hidden="true"></div>
 <div id="board"></div>
 <div class="wrap">
@@ -31,6 +31,7 @@
           <hr>
           <a role="menuitem" href="privacy.html" target="_blank" rel="noopener">Privacy</a>
           <a role="menuitem" href="terms.html" target="_blank" rel="noopener">Terms</a>
+          <a role="menuitem" href="contact.html" target="_blank" rel="noopener">Contact</a>
           <hr>
           <button role="menuitem" id="forgetBtn">Clear device</button>
         </div>
@@ -86,10 +87,26 @@
 
   <main>
     <div id="welcome" class="welcome hidden">
-      <h2>Artimistal Universal Reader</h2>
-      <p>Add a book or document and listen to it from start to finish. Word, PDF, ePub, HTML, Markdown and text files work, and so do Google Docs.</p>
+      <div class="front">
+        <img src="icon-512.png" alt="">
+        <h1>Artimistal Universal Reader</h1>
+        <p class="lead">Listen to any book or document from start to finish. Add a file and press play, on your phone or computer.</p>
+      </div>
       <p class="row"><button class="primary" id="welcomeAdd">Add from this device</button> <button class="ghost" id="welcomeDrive">Add from Google Drive</button></p>
-      <p class="hint">Used it on another device? <button class="link" id="welcomeSign">Sign in to Google</button> to bring your library here. <a href="privacy.html">Privacy</a></p>
+      <p class="hint">Used it on another device? <button class="link" id="welcomeSign">Sign in to Google</button> to bring your library here.</p>
+      <div class="facts">
+        <section><h2>What it does</h2><ul>
+          <li>Opens Word, PDF, ePub, HTML, Markdown and text files, and Google Docs</li>
+          <li>Reads a whole book as one text, and works offline</li>
+          <li>Keeps your bookmarks, notes and place in every book</li></ul></section>
+        <section><h2>Google is optional</h2>
+          <p>You can use files from your device without signing in. Google is needed only to open files from your Drive, or to keep your library on several devices. You sign in on Google's own page, so the app never sees your password.</p></section>
+        <section><h2>What it can and cannot see</h2>
+          <p>It can open only the files you pick, and the files it makes itself. It never changes the files you pick, and it cannot see the rest of your Drive. Nothing is sent to us, sold or used for advertising.</p></section>
+        <section><h2>Who makes it</h2>
+          <p>A free, independent app, made and run from Australia by Artimistal. It is not made or approved by Google.</p></section>
+      </div>
+      <p class="foot"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></p>
     </div>
     <section id="libView" class="hidden" aria-labelledby="libTitle">
       <div class="lib-head">
