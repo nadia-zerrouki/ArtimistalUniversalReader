@@ -28,3 +28,7 @@ There is no AI service, server or build step. No book text or audio is stored in
 ## Tests
 
 `tests/test_app.py` runs the app against a pretend Google with made-up text. `TEST_FILES` is a folder holding `word.docx`, `e.epub`, `h.html`, `m.md`, `p.pdf`, `Big & Long.txt` and `tone.mp3`.
+
+## To do later
+
+- Make the home, privacy and terms pages properly. The current ones are quick versions, written so the Google sign-in could be published. Have the terms and privacy pages checked before the app is offered to other people.
