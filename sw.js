@@ -1,5 +1,5 @@
 // Keeps the app's own files on the device so it opens without the internet. Book text is never stored here.
-var CACHE = "artimistal-reader-5";
+var CACHE = "artimistal-reader-6";
 var FILES = ["./", "index.html", "style.css", "topbar.css", "config.js", "store.js", "google.js", "import.js", "audio.js", "voice-worker.js", "app.js", "manifest.webmanifest", "privacy.html", "terms.html", "icon-192.png", "icon-512.png",
   "vendor/mammoth.min.js", "vendor/jszip.min.js", "vendor/pdf.min.js", "vendor/pdf.worker.min.js"];
 self.addEventListener("install", function (e) {

@@ -27,13 +27,12 @@
         <div class="menu hidden" id="logoMenu" role="menu">
           <button role="menuitem" id="syncBtn">Sync</button>
           <button role="menuitem" id="audioBtn" aria-controls="audioPanel">Book audio</button>
-          <button role="menuitem" id="renameBtn">Edit title</button>
-          <button role="menuitem" id="delBtn">Delete title</button>
-          <button role="menuitem" id="forgetBtn">Clear device</button>
           <button role="menuitem" id="installBtn" class="hidden">Install app</button>
           <hr>
           <a role="menuitem" href="privacy.html" target="_blank" rel="noopener">Privacy</a>
           <a role="menuitem" href="terms.html" target="_blank" rel="noopener">Terms</a>
+          <hr>
+          <button role="menuitem" id="forgetBtn">Clear device</button>
         </div>
         <select id="bookSel" aria-label="Book or document"></select>
       </div>
@@ -44,12 +43,7 @@
         <button class="ibtn" id="showBmBtn" title="Bookmarks" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
         <button class="ibtn" id="addBmBtn" title="Bookmark this sentence" aria-label="Bookmark this sentence"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg></button>
         <button class="ibtn" id="addNoteBtn" title="Add note" aria-label="Add note"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v9l-6 6H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 20v-5a1 1 0 0 1 1-1h5"/><path d="M8 9h8M8 13h3"/></svg></button>
-        <button class="ibtn" id="addBtn" title="Add something to read" aria-label="Add something to read" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-        <div class="menu hidden" id="addMenu" role="menu">
-          <button role="menuitem" id="addFileBtn">From this device</button>
-          <button role="menuitem" id="addDriveBtn">From Google Drive</button>
-          <button role="menuitem" id="newBtn">Paste text</button>
-        </div>
+        <button class="ibtn" id="libBtn" title="Library" aria-label="Library" aria-expanded="false" aria-controls="libView"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM8 4h4v16H8zM14.2 5.2l3.8-1.1 4 15-3.8 1.1z"/><path d="M4 8h8"/></svg></button>
       </div>
       <input type="file" id="fileInput" class="hidden" multiple accept=".txt,.text,.md,.markdown,.html,.htm,.xhtml,.docx,.epub,.pdf">
     </header>
@@ -62,16 +56,13 @@
       <span id="findCount" aria-live="polite"></span>
       <button class="ibtn" id="findPrev" title="Previous match (Shift + Enter)" aria-label="Previous match"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
       <button class="ibtn" id="findNext" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      <button class="ghost" id="findPlay">Play from here</button>
-      <button class="ghost" id="findClose" title="Close (Esc)">Close</button>
+      <button class="ibtn" id="findClose" title="Close (Esc)" aria-label="Close find"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
     <div class="panel editbar hidden" id="editBar">
-      <span>Editing. Click a paragraph to change, delete or add text after it.</span>
-      <span class="grow"></span>
-      <button class="ghost" id="addEndBtn">Add text at the end</button>
-      <button class="ghost" id="undoBtn" disabled>Undo</button>
-      <button class="ghost" id="copyBtn">Copy all text</button>
+      <span title="Press a paragraph to change it, delete it or add text after it">Editing</span>
+      <button class="ibtn" id="undoBtn" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="ibtn" id="redoBtn" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
       <button class="primary" id="doneEditBtn">Done</button>
     </div>
 
@@ -99,6 +90,23 @@
       <p class="row"><button class="primary" id="welcomeAdd">Add from this device</button> <button class="ghost" id="welcomeDrive">Add from Google Drive</button></p>
       <p class="hint">Used it on another device? <button class="link" id="welcomeSign">Sign in to Google</button> to bring your library here. <a href="privacy.html">Privacy</a></p>
     </div>
+    <section id="libView" class="hidden" aria-labelledby="libTitle">
+      <div class="lib-head">
+        <h2 id="libTitle">Library</h2>
+        <span class="lib-add"><button class="primary" id="addBtn" aria-haspopup="menu" aria-expanded="false">+ Add book</button>
+        <div class="menu hidden" id="addMenu" role="menu">
+          <button role="menuitem" id="addFileBtn">From this device</button>
+          <button role="menuitem" id="addDriveBtn">From Google Drive</button>
+          <button role="menuitem" id="newBtn">Paste text</button>
+        </div>
+        </span>
+      </div>
+      <ul id="libList"></ul>
+      <div class="menu hidden" id="rowMenu" role="menu">
+        <button role="menuitem" id="renameBtn">Edit title</button>
+        <button role="menuitem" id="delBtn">Delete title</button>
+      </div>
+    </section>
     <div id="bookView">
       <h2 id="bookTitle"></h2>
       <p class="meta" id="bookMeta"></p>

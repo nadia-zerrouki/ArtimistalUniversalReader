@@ -81,9 +81,6 @@ select, input[type=text], input[type=search] {
 }
 .panel .label { font-weight: 600; color: var(--ink); margin-right: 2px; }
 .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
-#findBar input { flex: 1 1 200px; font-size: 15px; }
-#findCount { min-width: 70px; color: var(--ink); }
-#findBar .ibtn { width: 26px; height: 26px; }
 .editbar { background: var(--hl); color: var(--hl-ink); border-color: transparent; }
 #bmPanel { display: none; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin-bottom: 6px; max-height: 260px; overflow: auto; }
 #bmPanel.on { display: block; }
@@ -112,7 +109,7 @@ main h2 { font-family: Literata, Georgia, serif; font-weight: 600; font-size: 14
 body.editing #reader p { cursor: text; border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
 body.editing #reader p:hover { background: var(--sec); }
 body.editing .s { cursor: text; }
-body.editing #addBmBtn, body.editing #showBmBtn, body.editing #syncNow, body.editing #addBtn, body.editing #bmPanel, body.editing .bar { display: none; }
+body.editing #bmPanel, body.editing .bar { display: none; }
 .pedit { margin: 0 0 1em; padding: 10px; border: 1px solid var(--accent); border-radius: 10px; background: var(--bg); }
 .pedit textarea {
   width: 100%; min-height: 90px; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
@@ -173,7 +170,7 @@ body.editing #addBmBtn, body.editing #showBmBtn, body.editing #syncNow, body.edi
   .play svg { width: 20px; height: 20px; }
   .controls { gap: 8px; }
   #voiceSel { height: 32px; max-width: 45vw; font-size: 16px; }
-  #findInput, .modal input[type=text], .modal textarea, .pedit textarea, .postit textarea { font-size: 16px; }
+  .modal input[type=text], .modal textarea, .pedit textarea, .postit textarea { font-size: 16px; }
   body { padding-bottom: 110px; }
 }
 
@@ -203,3 +200,22 @@ body.editing #addBmBtn, body.editing #showBmBtn, body.editing #syncNow, body.edi
   #narrator { font-size: 16px; }
 }
 .phead { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 8px; font-size: 14px; }
+
+/* ---------- library ---------- */
+.lib-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+main .lib-head h2 { font-size: 18px; margin: 0; }
+.lib-add { position: relative; }
+.lib-add .primary { min-height: 34px; font-size: 13px; padding: 0 16px; }
+.lib-add .menu, #rowMenu { right: 0; left: auto; }
+#rowMenu { top: calc(100% - 8px); }
+#libList { list-style: none; margin: 0; padding: 0; }
+#libList li { position: relative; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 4px 0; }
+#libList li.now .lib-title::after { content: "Open now"; display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--hl); color: var(--hl-ink); font: 500 11px Inter, sans-serif; white-space: nowrap; }
+.lib-go { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 10px 8px; border: 0; border-radius: 10px; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.lib-go:hover, .lib-go:focus-visible { background: var(--sec); outline: none; }
+.lib-title { font: 600 15px/1.35 Literata, Georgia, serif; }
+.lib-meta { font-size: 12px; color: var(--muted); }
+#libList .ibtn { flex: none; border-color: transparent; background: none; width: 34px; height: 34px; }
+#libList .ibtn:hover { border-color: var(--line); }
+#libList .ibtn svg { fill: currentColor; stroke: none; width: 18px; height: 18px; }
+@media (max-width: 700px) { #libList .ibtn { width: 44px; height: 44px; } .lib-add .primary { min-height: 40px; font-size: 14px; } .lib-title { font-size: 16px; } .lib-meta { font-size: 13px; } }

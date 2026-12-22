@@ -50,9 +50,46 @@
   }
   function setEnabled() {
     const has = !!(cur() && sentences.length), any = order().length > 0;
-    ["findBtn", "editBtn", "addBmBtn", "showBmBtn", "audioBtn", "renameBtn", "delBtn", "playBtn", "sentBack", "sentFwd", "paraBack", "paraFwd"].forEach((k) => { $(k).disabled = !has; });
-    $("renameBtn").disabled = !cur(); $("welcome").classList.toggle("hidden", any); $("bookView").classList.toggle("hidden", !any);
+    ["findBtn", "editBtn", "addBmBtn", "showBmBtn", "audioBtn", "playBtn", "sentBack", "sentFwd", "paraBack", "paraFwd"].forEach((k) => { $(k).disabled = !has; });
+    $("libBtn").disabled = !any; if (!any) lib = false; $("board").classList.toggle("hidden", lib); $("addNoteBtn").disabled = lib;  // notes would cover the rows
+    if (lib) ["findBtn", "editBtn", "addBmBtn", "showBmBtn"].forEach((k) => { $(k).disabled = true; });
+    $("welcome").classList.toggle("hidden", any); $("bookView").classList.toggle("hidden", !any || lib); $("libView").classList.toggle("hidden", !lib); $("libBtn").classList.toggle("on", lib); $("libBtn").setAttribute("aria-expanded", String(lib));
   }
+
+  // ---------- library ----------
+  // One row per book. Pressing it opens the book; the three dots act on that book only.
+  let lib = false, rowId = ""; const sizes = {};
+  function showLib(on, back) {
+    if (on === lib) return; if (on && editing) exitEdit(); lib = on;
+    if (on) { ["bmPanel", "audioPanel"].forEach((p) => $(p).classList.contains("on") && panels(p)); closeFind(); history.pushState({ lib: 1 }, ""); }
+    else if (!back && history.state && history.state.lib) history.back();
+    setEnabled(); if (on) { renderLib(); window.scrollTo(0, 0); } else { renderBookList(); if (sentences.length) requestAnimationFrame(() => scrollTo(idx, true)); }
+  }
+  async function about(id) {
+    const b = notes.books[id], t = await S.get("text:" + id); if (!t) return "Press sync to fetch the text"; await A.readList(id);
+    const key = [t.at, voice().id].join();
+    if (!sizes[id] || sizes[id].key !== key) { const list = S.sentences(t.paras); sizes[id] = { key, n: list.length, words: list.reduce((n, x) => n + (x.text ? x.text.split(" ").length : 0), 0), plan: A.plan(voice(), list) }; }
+    const s = sizes[id], pc = b.at ? Math.floor(b.at.i / Math.max(1, s.n - 1) * 100) : 0, st = A.state(id, s.plan);
+    return [pc >= 99 ? "Finished" : pc ? pc + "% read" : "Not started", listenTime(s.words).replace("about ", ""), !st.todo.length ? "Audio ready" : st.old.length ? "Audio out of date" : st.made ? st.made + " of " + s.plan.parts.length + " audio parts" : "No audio yet"].join(" · ");
+  }
+  function renderLib() {
+    if (!lib) return;
+    const list = $("libList"), had = new Map(Array.from(list.children).map((li) => [li.dataset.id, li.querySelector(".lib-meta").textContent]));
+    $("libView").appendChild($("rowMenu")); $("rowMenu").classList.add("hidden"); list.textContent = "";
+    // The open book first, then by title.
+    const name = (id) => notes.books[id].title || "Untitled";
+    order().sort((x, y) => (y === notes.current) - (x === notes.current) || name(x).localeCompare(name(y), undefined, { numeric: true })).forEach((id) => {
+      const li = document.createElement("li"), go = document.createElement("button"), t = document.createElement("span"), m = document.createElement("span"), more = document.createElement("button");
+      li.dataset.id = id; li.classList.toggle("now", id === notes.current); go.className = "lib-go"; t.className = "lib-title"; t.textContent = name(id); m.className = "lib-meta"; m.textContent = had.get(id) || "\u00a0";
+      go.append(t, m); go.addEventListener("click", () => pickBook(id));
+      more.className = "ibtn"; more.title = "Edit or delete"; more.setAttribute("aria-label", "Edit or delete " + name(id)); more.setAttribute("aria-haspopup", "menu");
+      more.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+      more.addEventListener("click", (e) => { e.stopPropagation(); const same = rowId === id && !$("rowMenu").classList.contains("hidden"); shut(); rowId = id; li.appendChild($("rowMenu")); $("rowMenu").classList.toggle("hidden", same); });
+      li.append(go, more); list.appendChild(li); about(id).then((x) => { m.textContent = x; }, () => {});
+    });
+  }
+  async function pickBook(id) { touched = true; if (id !== notes.current || !paras) await openBook(id); showLib(false); }
+
   function inline(raw, state) {
     return raw.split("*").map((t, k) => { if (k) state.on = !state.on; return t ? (state.on ? "<em>" + esc(t) + "</em>" : esc(t)) : ""; }).join("");
   }
@@ -100,7 +137,7 @@
 
   const paraOf = (i) => (sentences[i] ? sentences[i].p : 0);
   function scrollTo(i, always) {
-    const el = sentEls[i]; if (!el) return;
+    const el = sentEls[i]; if (!el || lib) return;
     const barH = $("bar").offsetHeight, topH = document.querySelector(".topbar").offsetHeight, r = el.getBoundingClientRect();
     if (!always && r.top >= topH + 10 && r.bottom <= window.innerHeight - barH - 20) return;
     const off = () => { const q = el.getBoundingClientRect(); return q.top + q.height / 2 - (topH + (window.innerHeight - topH - barH) / 2); };
@@ -250,7 +287,7 @@
   function paintFind() {
     const n = hits.length, asked = findOpen && $("findInput").value.trim();
     $("findCount").textContent = !asked ? "" : n ? (hitAt + 1).toLocaleString() + " of " + n.toLocaleString() : "No matches";
-    $("findPrev").disabled = $("findNext").disabled = $("findPlay").disabled = !n;
+    $("findPrev").disabled = $("findNext").disabled = !n;
     if (!window.CSS || !CSS.highlights || typeof Highlight === "undefined") return;
     CSS.highlights.delete("find-all"); CSS.highlights.delete("find-now"); if (!n) return;
     const near = hits.slice(Math.max(0, hitAt - 1000), hitAt + 1000).filter((h) => h !== hits[hitAt]).map(rangeOf).filter(Boolean), me = rangeOf(hits[hitAt]);
@@ -274,12 +311,12 @@
   }
   function openFind() { if (!sentences.length) return; panels("find"); findOpen = true; $("findBar").classList.remove("hidden"); $("findBtn").classList.add("on"); $("findBtn").setAttribute("aria-expanded", "true"); $("findInput").focus(); $("findInput").select(); if ($("findInput").value.trim()) refreshFind(); }
   function closeFind() { if (!findOpen) return; findOpen = false; hits = []; paintFind(); $("findBar").classList.add("hidden"); $("findBtn").classList.remove("on"); $("findBtn").setAttribute("aria-expanded", "false"); }
-  function hitSentence() { const h = hits[hitAt], r = h && rangeOf(h); return r ? +r.startContainer.parentNode.closest(".s").dataset.i : idx; }
 
   // ---------- editing ----------
-  const refreshUndo = () => { $("undoBtn").disabled = !undoStack.length; };
+  let redoStack = [], editor = null;
+  const refreshUndo = () => { $("undoBtn").disabled = !editor && !undoStack.length; $("redoBtn").disabled = !editor && !redoStack.length; };
   function replaceParas(p, n, fresh, keep) {
-    const b = cur(); undoStack.push({ paras: paras.slice(), at: b.at, bm: b.bm }); if (undoStack.length > UNDO_MAX) undoStack.shift(); refreshUndo();
+    const b = cur(); redoStack = []; undoStack.push({ paras: paras.slice(), at: b.at, bm: b.bm }); if (undoStack.length > UNDO_MAX) undoStack.shift(); refreshUndo();
     const a = p < paraStart.length ? paraStart[p] : sentences.length, z = p + n < paraStart.length ? paraStart[p + n] : sentences.length, made = fresh.length ? S.sentences(fresh) : [], d = made.length - (z - a);
     // Places after the edit move along with their sentence; places inside it stay as close as they can.
     const all = sentences.slice(0, a).concat(made, sentences.slice(z)), to = (i) => (i < a ? i : i >= z ? i + d : made.length ? a + Math.min(i - a, made.length - 1) : Math.min(a, all.length - 1));
@@ -287,21 +324,31 @@
     if (all.length) { put(b, "at", move(idx)); const seen = new Set(); put(b, "bm", marks.map((m) => (m.lost ? { i: m.i, s: m.s, label: m.label } : Object.assign(move(m.i), { label: m.label }))).filter((m) => !seen.has(m.i + m.s) && seen.add(m.i + m.s))); }
     paras.splice(p, n, ...fresh); saveText(); build(keep);
   }
-  function undo() { const s = undoStack.pop(); if (!s) return; refreshUndo(); paras = s.paras; put(cur(), "at", s.at || null); put(cur(), "bm", s.bm || []); saveText(); build(paraOf(idx)); setStatus("Undone."); }
-  function enterEdit() { if (!sentences.length) return; if (playing) pause(); panels(""); setStatus(""); editing = true; document.body.classList.add("editing"); $("editBar").classList.remove("hidden"); $("editBtn").classList.add("on"); }
-  function exitEdit() { if (editor) { editor = null; build(); } editing = false; document.body.classList.remove("editing"); $("editBar").classList.add("hidden"); $("editBtn").classList.remove("on"); applyWaiting(); }
-  let editor = null;
+  // Inside an open paragraph, undo and redo work on the typing in it; otherwise on whole edits.
+  function step(from, to, word) {
+    if (editor) { editor.el.querySelector("textarea").focus(); document.execCommand(word); return; }
+    const s = from.pop(); if (!s) return; to.push({ paras: paras.slice(), at: cur().at, bm: cur().bm }); refreshUndo();
+    let p = 0; while (p < s.paras.length && s.paras[p] === paras[p]) p++;
+    paras = s.paras; put(cur(), "at", s.at || null); put(cur(), "bm", s.bm || []); saveText(); build(Math.min(p, paras.length - 1)); setStatus(word === "undo" ? "Undone." : "Redone.");
+    const el = $("reader").querySelector('p[data-p="' + Math.min(p, paras.length - 1) + '"]'); if (el) el.scrollIntoView({ block: "center" });
+  }
+  const undo = () => step(undoStack, redoStack, "undo"), redo = () => step(redoStack, undoStack, "redo");
+  const lockIcons = (on) => { ["syncNow", "showBmBtn", "addBmBtn", "addNoteBtn", "libBtn"].forEach((k) => { $(k).disabled = on; }); if (!on) setEnabled(); };
+  function enterEdit() { if (!sentences.length) return; if (playing) pause(); panels(""); setStatus(""); editing = true; document.body.classList.add("editing"); $("editBar").classList.remove("hidden"); $("editBtn").classList.add("on"); lockIcons(true); refreshUndo(); }
+  function exitEdit() { if (editor) editor.keep(); editing = false; document.body.classList.remove("editing"); $("editBar").classList.add("hidden"); $("editBtn").classList.remove("on"); lockIcons(false); applyWaiting(); }
   const clean = (t) => t.split(/\r?\n/).map((x) => x.replace(/[\u00a0\s]+/g, " ").trim()).filter(Boolean);
   function openEditor(p, insert) {
-    if (editor) { editor = null; build(p); }
+    // Moving to another paragraph keeps what was typed in this one.
+    if (editor) { const q = editor.p, n = paras.length; editor.keep(); if (p > q) p += paras.length - n; if (!paras[p]) return; }
     const reader = $("reader"), anchor = reader.querySelector('p[data-p="' + p + '"]'), box = document.createElement("div"); box.className = "pedit";
     box.innerHTML = '<textarea aria-label="Paragraph text"></textarea><div class="row"><button class="primary" data-a="save">Save</button><button class="ghost" data-a="cancel">Cancel</button>' + (insert ? "" : '<button class="ghost" data-a="below">Add text below</button>') +
       '<span class="grow"></span>' + (insert ? "" : '<button class="ghost danger" data-a="del">Delete paragraph</button>') + '</div><p class="hint">A new line starts a new paragraph. *word* for italics. Ctrl+Enter saves, Esc cancels.</p>';
     const ta = box.querySelector("textarea");
     if (insert) { if (anchor) anchor.after(box); else reader.appendChild(box); ta.placeholder = "Type or paste the text to add"; } else { anchor.replaceWith(box); ta.value = paras[p]; }
-    editor = { p, insert, el: box };
+    editor = { p, insert, el: box }; refreshUndo();
     const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(window.innerHeight * 0.6, ta.scrollHeight + 4) + "px"; }; ta.addEventListener("input", fit); fit(); ta.focus(); let sure = false;
     const keep = () => { const t = clean(ta.value); editor = null; if (insert) { if (t.length) { replaceParas(p + 1, 0, t, p); setStatus("Text added."); } else build(p); } else if (t.join("\n") === paras[p]) build(p); else { replaceParas(p, 1, t, p); setStatus(t.length ? "Saved." : "Paragraph deleted. Undo brings it back."); } };
+    editor.keep = keep;
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button"), a = b && b.dataset.a; if (!a) return;
       if (a === "save") keep(); else if (a === "cancel") { editor = null; build(p); }
@@ -313,12 +360,13 @@
 
   // ---------- library ----------
   async function openBook(id, top) {
-    if (editing) exitEdit(); if (playing) pause(); held = -1; now = null; undoStack = []; refreshUndo(); hits = []; hitAt = 0; paras = null;
+    if (editing) exitEdit(); if (playing) pause(); held = -1; now = null; undoStack = []; redoStack = []; refreshUndo(); hits = []; hitAt = 0; paras = null;
     // Only a choice made by hand counts as "the last book opened"; a book shown by default never overrules another device.
     if (notes.current !== id) { if (id && touched) { put(notes, "current", id); save(); } else notes.current = id; }
-    renderBookList(); if (!id) { build(); return; }
+    renderBookList(); if (!id) { build(); return; } renderLib();
     const t = await S.get("text:" + id), b = notes.books[id]; await A.readList(id); if (notes.current !== id) return;
     paras = t ? t.paras.slice() : null; textAt = t ? t.at : 0; build();
+    if (top) showLib(false); if (lib) return;
     if (top || !b.at) window.scrollTo(0, 0); else scrollTo(idx, true);
   }
   function freeTitle(t, not) {
@@ -362,21 +410,21 @@
     if (!navigator.onLine) { showNotice("You are offline. Connect to the internet to choose a file from Drive."); return; }
     if (!G.signedIn()) { ss("then", "pick"); G.signIn(false); return; } flush().then(() => G.choosePage());
   }
-  let modalMode = "";
+  let modalMode = "", modalId = "";
   function openModal(m) {
-    modalMode = m; const add = m === "new", del = m === "delete"; $("modalTitle").textContent = add ? "Paste text" : del ? "Delete “" + cur().title + "”?" : "Edit title"; $("titleInput").value = add ? "" : cur().title; $("textInput").value = "";
+    modalMode = m; modalId = rowId; const add = m === "new", del = m === "delete"; $("modalTitle").textContent = add ? "Paste text" : del ? "Delete “" + notes.books[modalId].title + "”?" : "Edit title"; $("titleInput").value = add ? "" : notes.books[modalId].title; $("textInput").value = "";
     $("pasteArea").classList.toggle("hidden", !add); $("renameHint").classList.toggle("hidden", !del); $("deleteBtn").classList.toggle("hidden", !del); $("saveBtn").classList.toggle("hidden", del); $("titleInput").classList.toggle("hidden", del); $("modalBg").classList.add("on"); $(add ? "textInput" : del ? "cancelBtn" : "titleInput").focus(); if (!add && !del) $("titleInput").select();
   }
   const closeModal = () => { $("modalBg").classList.remove("on"); modalMode = ""; };
   $("titleInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && modalMode !== "new") { e.preventDefault(); $("saveBtn").click(); } });
   $("saveBtn").addEventListener("click", async () => {
     const t = $("titleInput").value.trim();
-    if (modalMode === "new") { const l = clean($("textInput").value); if (!l.length) { $("textInput").focus(); return; } closeModal(); await openBook(await addBook(t || "Pasted text", l, "Pasted"), true); }
-    else { put(cur(), "title", freeTitle(t, notes.current)); save(); renderBookList(); $("bookTitle").textContent = cur().title; closeModal(); }
+    if (modalMode === "new") { const l = clean($("textInput").value); if (!l.length) { $("textInput").focus(); return; } closeModal(); await openBook(await addBook(t || "Pasted text", l, "Pasted"), true); showLib(false); }
+    else { put(notes.books[modalId], "title", freeTitle(t, modalId)); save(); renderBookList(); renderLib(); $("bookTitle").textContent = cur().title; closeModal(); }
   });
   $("cancelBtn").addEventListener("click", closeModal); $("modalBg").addEventListener("click", (e) => { if (e.target === $("modalBg")) closeModal(); });
   $("deleteBtn").addEventListener("click", async () => {
-    const id = notes.current; if (making && making.id === id) stopMaking(); closeModal(); put(notes.books[id], "gone", 1); await S.del("text:" + id); await A.forget(id).catch(() => {}); save(); await openBook(order()[0] || "", false); setStatus("Deleted.");
+    const id = modalId, open = id === notes.current; if (making && making.id === id) stopMaking(); closeModal(); put(notes.books[id], "gone", 1); await S.del("text:" + id); await A.forget(id).catch(() => {}); save(); if (open) await openBook(order()[0] || "", false); renderBookList(); setEnabled(); renderLib(); setStatus("Deleted.");
   });
 
   // ---------- syncing with Google ----------
@@ -594,19 +642,18 @@
 
   // ---------- buttons ----------
   const on = (id, f, ev) => $(id).addEventListener(ev || "click", f);
-  const menus = [["addBtn", "addMenu"], ["logoBtn", "logoMenu"]], shut = (not) => menus.forEach(([b, m]) => { if (m !== not) { $(m).classList.add("hidden"); $(b).setAttribute("aria-expanded", "false"); } });
+  const menus = [["addBtn", "addMenu"], ["logoBtn", "logoMenu"]], shut = (not) => { $("rowMenu").classList.add("hidden"); menus.forEach(([b, m]) => { if (m !== not) { $(m).classList.add("hidden"); $(b).setAttribute("aria-expanded", "false"); } }); };
   menus.forEach(([b, m]) => { on(b, (e) => { e.stopPropagation(); shut(m); const h = $(m).classList.toggle("hidden"); $(b).setAttribute("aria-expanded", String(!h)); }); on(m, (e) => { if (e.target !== $("forgetBtn") || !sure) shut(); }); }); document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) shut(); });
-  on("bookSel", function () { touched = true; openBook(this.value); }, "change"); on("addFileBtn", () => $("fileInput").click()); on("welcomeAdd", () => $("fileInput").click()); on("addDriveBtn", addFromDrive); on("welcomeDrive", addFromDrive); on("welcomeSign", () => sync(false));
+  on("bookSel", function () { pickBook(this.value); }, "change"); on("libBtn", () => showLib(!lib)); on("rowMenu", () => shut()); addEventListener("popstate", () => showLib(false, true)); on("addFileBtn", () => $("fileInput").click()); on("welcomeAdd", () => $("fileInput").click()); on("addDriveBtn", addFromDrive); on("welcomeDrive", addFromDrive); on("welcomeSign", () => sync(false));
   on("fileInput", (e) => { const l = Array.from(e.target.files); e.target.value = ""; importFiles(l); }, "change"); on("newBtn", () => openModal("new")); on("renameBtn", () => openModal("rename")); on("delBtn", () => openModal("delete")); ["syncBtn", "syncNow"].forEach((k) => on(k, () => { showNotice(""); sync(false); })); on("addNoteBtn", addBoardNote);
   let sure = false;
   on("forgetBtn", async () => {
     const b = $("forgetBtn"); if (!sure) { sure = true; b.textContent = G.signedIn() ? "Press again to clear" : "Not in Google. Clear anyway?"; setTimeout(() => { sure = false; b.textContent = "Clear device"; }, 5000); return; }
     if (playing) pause(); A.halt(); Object.values(timers).forEach(clearTimeout); if (G.signedIn() && navigator.onLine) await sync(true); await S.clear(); try { Object.keys(localStorage).filter((k) => k.startsWith("aur:")).forEach((k) => localStorage.removeItem(k)); } catch (e) {} G.forget(); location.reload();
   });
-  on("findBtn", () => (findOpen ? closeFind() : openFind())); on("findClose", closeFind); on("findNext", () => stepFind(1)); on("findPrev", () => stepFind(-1)); on("findPlay", () => { if (hits.length && !editing) jump(hitSentence(), true); }); on("findInput", () => later("find", 150, search), "input");
+  on("findBtn", () => (findOpen ? closeFind() : openFind())); on("findClose", closeFind); on("findNext", () => stepFind(1)); on("findPrev", () => stepFind(-1)); on("findInput", () => later("find", 150, search), "input");
   on("findBar", (e) => { if (e.key === "Escape") { e.preventDefault(); closeFind(); } else if (e.key === "Enter" && e.target === $("findInput")) { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); } }, "keydown");
-  on("editBtn", () => (editing ? exitEdit() : enterEdit())); on("doneEditBtn", exitEdit); on("undoBtn", undo); on("addEndBtn", () => { openEditor(paras.length - 1, true); editor.el.scrollIntoView({ block: "center" }); });
-  on("copyBtn", () => navigator.clipboard.writeText(paras.join("\n\n")).then(() => setStatus("All text copied."), () => setStatus("Copying was blocked by the browser.")));
+  on("editBtn", () => (editing ? exitEdit() : enterEdit())); on("doneEditBtn", exitEdit); on("undoBtn", undo); on("redoBtn", redo); ["undoBtn", "redoBtn"].forEach((k) => on(k, (e) => e.preventDefault(), "mousedown"));
   on("reader", (e) => {
     if (editing) { if (e.target.closest(".pedit")) return; const p = e.target.closest("p[data-p]"); if (p) openEditor(+p.dataset.p, false); return; }
     const s = e.target.closest(".s"); if (!s || String(getSelection()).trim()) return; jump(+s.dataset.i, playing);
@@ -620,7 +667,7 @@
   on("voiceSel", function () { ls("useDevice", !!this.value); if (this.value) ls("deviceVoice", this.value); else bad.clear(); held = -1; if (playing) { quiet(); startAt(idx); } else readyAudio(); }, "change");
   document.addEventListener("keydown", (e) => {
     if ($("modalBg").classList.contains("on")) { if (e.key === "Escape") closeModal(); return; } if (e.key === "Escape") shut();
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "f" && sentences.length) { e.preventDefault(); openFind(); return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && editing && !editor) { e.preventDefault(); undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "f" && sentences.length) { e.preventDefault(); openFind(); return; } if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key) && editing && !editor && e.target !== $("findInput")) { e.preventDefault(); if (e.shiftKey || /y/i.test(e.key)) redo(); else undo(); return; }
     if (editing) { if (e.key === "Escape" && !editor) exitEdit(); return; } const t = e.target; if (e.ctrlKey || e.metaKey || e.altKey || !sentences.length || /^(input|select|textarea)$/i.test(t.tagName) || (t.tagName === "BUTTON" && e.code === "Space")) return;
     if (e.code === "Space") { e.preventDefault(); toggle(); } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); const d = e.key === "ArrowLeft" ? -1 : 1; if (e.shiftKey) stepPara(d); else jump(idx + d, false); }
   });
